@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(timeout 55 node quotation-screenshot.js)",
+      "Bash(timeout 55 node dropdown-check.js)",
+      "Bash(php -l app/Http/Requests/Admin/StorePosSaleRequest.php)",
+      "Bash(timeout 55 node dropdown-check-quotation.js)",
+      "Bash(timeout 55 node dropdown-bug-repro.js)",
+      "Bash(timeout 55 node dropdown-wide-check.js)"
+    ]
+  }
+}

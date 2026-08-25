@@ -1,0 +1,1049 @@
+// ---------------------------------------------------------------------------
+// Bootstrap variable overrides — compiled before Bootstrap's own SCSS so the
+// whole component set (buttons, cards, tables, forms, badges) inherits the
+// custom SaaS palette instead of the stock Bootstrap look.
+// ---------------------------------------------------------------------------
+
+$font-family-sans-serif: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+$primary: #4f46e5;
+$secondary: #64748b;
+$success: #16a34a;
+$info: #0891b2;
+$warning: #d97706;
+$danger: #dc2626;
+$light: #f8fafc;
+$dark: #0f172a;
+
+$body-bg: #f6f6fb;
+$body-color: #1e2430;
+
+$border-radius: 0.625rem;
+$border-radius-sm: 0.5rem;
+$border-radius-lg: 0.875rem;
+$border-radius-xl: 1rem;
+
+$card-border-width: 1px;
+$card-border-color: #eaecf2;
+$card-border-radius: $border-radius-lg;
+$card-box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+
+$box-shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
+$box-shadow: 0 4px 12px rgba(16, 24, 40, 0.06);
+$box-shadow-lg: 0 12px 28px rgba(16, 24, 40, 0.10);
+
+$input-border-color: #dde1ea;
+$input-border-radius: $border-radius-sm;
+$input-focus-border-color: tint-color($primary, 40%);
+$input-focus-box-shadow: 0 0 0 0.2rem rgba($primary, 0.15);
+
+$btn-border-radius: $border-radius-sm;
+$btn-font-weight: 600;
+$badge-border-radius: 0.4rem;
+$table-border-color: #eef0f5;
+
+$enable-negative-margins: true;
+
+// Two extra accent colors (beyond Bootstrap's default palette) so different
+// modules can carry a distinct identity instead of everything reading as
+// "primary indigo" — Bootstrap auto-generates the matching -subtle/-emphasis
+// utilities (bg-violet-subtle, text-violet, etc.) from this map merge. This
+// needs functions+variables imported first so $theme-colors already exists.
+@import 'bootstrap/scss/functions';
+@import 'bootstrap/scss/variables';
+
+$violet: #7c3aed;
+$pink: #db2777;
+$teal: #0d9488;
+
+$theme-colors: map-merge($theme-colors, (
+    'violet': $violet,
+    'pink': $pink,
+    'teal': $teal,
+));
+
+@import 'bootstrap/scss/bootstrap';
+@import 'vendor/bootstrap-icons';
+@import 'vendor/tom-select';
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=Inter:wght@400;500;600;700&display=swap');
+
+// ---------------------------------------------------------------------------
+// App shell
+// ---------------------------------------------------------------------------
+
+:root {
+    --sidebar-width: 264px;
+    --sidebar-width-collapsed: 76px;
+    --topbar-height: 68px;
+}
+
+body {
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+    letter-spacing: -0.01em;
+}
+
+.fw-bold, .fw-semibold, .card-title, strong, b {
+    letter-spacing: -0.005em;
+}
+
+.tnum {
+    font-variant-numeric: tabular-nums;
+}
+
+a {
+    text-decoration: none;
+}
+
+// Thin, unobtrusive scrollbars for a more polished feel.
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #cfd3e0 transparent;
+}
+
+*::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+*::-webkit-scrollbar-thumb {
+    background: #d5d9e6;
+    border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+    background: #b9bfd4;
+}
+
+.app-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+.btn {
+    transition: box-shadow 0.15s ease, transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn:active {
+    transform: translateY(1px);
+}
+
+.btn-primary {
+    box-shadow: 0 1px 2px rgba(79, 70, 229, 0.05), 0 6px 14px -6px rgba(79, 70, 229, 0.45);
+}
+
+.btn-primary:hover {
+    box-shadow: 0 1px 2px rgba(79, 70, 229, 0.06), 0 10px 20px -6px rgba(79, 70, 229, 0.5);
+}
+
+.card {
+    transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+.card-hover:hover {
+    box-shadow: $box-shadow-lg;
+    transform: translateY(-2px);
+    border-color: #e2e4f3;
+}
+
+// ---------------------------------------------------------------------------
+// Sidebar
+// ---------------------------------------------------------------------------
+
+.app-sidebar {
+    width: var(--sidebar-width);
+    flex-shrink: 0;
+    background: #fff;
+    border-right: 1px solid #edeff5;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    inset-block: 0;
+    left: 0;
+    z-index: 1040;
+    transition: width 0.2s ease, transform 0.2s ease;
+}
+
+.app-shell.sidebar-collapsed .app-sidebar {
+    width: var(--sidebar-width-collapsed);
+}
+
+.app-shell.sidebar-collapsed .app-content {
+    margin-left: var(--sidebar-width-collapsed);
+}
+
+.app-content {
+    margin-left: var(--sidebar-width);
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    transition: margin-left 0.2s ease;
+}
+
+.sidebar-brand {
+    height: var(--topbar-height);
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0 1.25rem;
+    border-bottom: 1px solid #edeff5;
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: $dark;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.sidebar-brand .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #6a63f6, $primary 65%);
+    box-shadow: 0 4px 10px -2px rgba(79, 70, 229, 0.55);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    flex-shrink: 0;
+}
+
+.sidebar-nav {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem 0.75rem 1.5rem;
+}
+
+.sidebar-section-title {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #97a0b3;
+    padding: 1rem 0.75rem 0.35rem;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.sidebar-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.55rem 0.75rem 0.55rem calc(0.75rem - 3px);
+    border-radius: $border-radius-sm;
+    border-left: 3px solid transparent;
+    color: #475066;
+    font-weight: 500;
+    font-size: 0.875rem;
+    white-space: nowrap;
+    overflow: hidden;
+    margin-bottom: 0.15rem;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.sidebar-link i,
+.sidebar-link svg {
+    flex-shrink: 0;
+    width: 1.1rem;
+    text-align: center;
+    font-size: 1rem;
+}
+
+.sidebar-link:hover {
+    background: #f4f5fb;
+    color: $dark;
+}
+
+.sidebar-link.active {
+    background: linear-gradient(90deg, rgba($primary, 0.12), rgba($primary, 0.04));
+    border-left-color: $primary;
+    color: $primary;
+    font-weight: 700;
+}
+
+.app-shell.sidebar-collapsed .sidebar-section-title,
+.app-shell.sidebar-collapsed .sidebar-link span,
+.app-shell.sidebar-collapsed .sidebar-brand span {
+    display: none;
+}
+
+.app-shell.sidebar-collapsed .sidebar-link {
+    justify-content: center;
+}
+
+// ---------------------------------------------------------------------------
+// Topbar
+// ---------------------------------------------------------------------------
+
+.app-topbar {
+    height: var(--topbar-height);
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: saturate(180%) blur(8px);
+    -webkit-backdrop-filter: saturate(180%) blur(8px);
+    border-bottom: 1px solid #edeff5;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0 1.25rem;
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+}
+
+.app-main {
+    padding: 1.5rem;
+    flex: 1;
+    background:
+        radial-gradient(600px circle at 100% 0%, rgba(79, 70, 229, 0.05), transparent 60%),
+        radial-gradient(500px circle at 0% 20%, rgba(219, 39, 119, 0.04), transparent 55%);
+    background-attachment: fixed;
+}
+
+// Bootstrap's $utilities-bg-subtle map is hardcoded to its 8 default theme
+// colors and doesn't pick up custom $theme-colors entries automatically, so
+// the 3 accent colors added above (violet/pink/teal) get real .text-violet
+// etc. from Bootstrap but need their -subtle background hand-rolled here,
+// using the same tint-color(color, 80%) formula Bootstrap uses internally.
+.bg-violet-subtle { background-color: tint-color($violet, 80%) !important; }
+.bg-pink-subtle { background-color: tint-color($pink, 80%) !important; }
+.bg-teal-subtle { background-color: tint-color($teal, 80%) !important; }
+
+.stat-icon {
+    position: relative;
+}
+
+.stat-icon::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.35), transparent 60%);
+}
+
+// ---------------------------------------------------------------------------
+// Reusable pieces
+// ---------------------------------------------------------------------------
+
+.stat-card {
+    position: relative;
+    border-radius: $border-radius-lg;
+    background: #fff;
+    border: 1px solid #eaecf2;
+    padding: 1.15rem 1.25rem;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.03);
+    transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+.stat-card:hover {
+    box-shadow: $box-shadow-lg;
+    transform: translateY(-2px);
+    border-color: #e2e4f3;
+}
+
+.stat-card .stat-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+}
+
+.stat-card .stat-value {
+    font-size: 1.65rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+}
+
+.stat-card .stat-trend {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+}
+
+// ---------------------------------------------------------------------------
+// Premium gradient page hero (dashboard welcome banner)
+// ---------------------------------------------------------------------------
+
+.page-hero {
+    position: relative;
+    border-radius: $border-radius-xl;
+    background: linear-gradient(120deg, #423ce0 0%, #4f46e5 45%, #7c73ff 100%);
+    color: #fff;
+    padding: 1.75rem 2rem;
+    overflow: hidden;
+    box-shadow: 0 16px 32px -12px rgba(79, 70, 229, 0.45);
+}
+
+.page-hero::before,
+.page-hero::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.page-hero::before {
+    width: 320px;
+    height: 320px;
+    top: -160px;
+    right: -60px;
+}
+
+.page-hero::after {
+    width: 180px;
+    height: 180px;
+    bottom: -100px;
+    right: 180px;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.page-hero .hero-content {
+    position: relative;
+    z-index: 1;
+}
+
+.quick-action-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 600;
+    transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.quick-action-chip:hover {
+    background: rgba(255, 255, 255, 0.24);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+// ---------------------------------------------------------------------------
+// Segmented status distribution bar
+// ---------------------------------------------------------------------------
+
+.status-bar {
+    display: flex;
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: #f1f2f9;
+}
+
+.status-bar-segment {
+    height: 100%;
+    transition: opacity 0.15s ease;
+}
+
+.status-bar-segment:hover {
+    opacity: 0.8;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3.5rem 1.5rem;
+    color: #6b7385;
+}
+
+.empty-state .empty-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    background: #f1f2f9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1rem;
+    color: $primary;
+    font-size: 1.5rem;
+}
+
+.table-modern thead th {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #8a92a6;
+    font-weight: 700;
+    border-bottom-width: 1px;
+    background: #fafbfd;
+    padding-top: 0.85rem;
+    padding-bottom: 0.85rem;
+}
+
+.table-modern tbody td {
+    padding-top: 0.8rem;
+    padding-bottom: 0.8rem;
+}
+
+.table-modern tbody tr {
+    transition: background-color 0.12s ease;
+}
+
+.table-modern tbody tr:hover {
+    background: #fafbff;
+}
+
+// ---------------------------------------------------------------------------
+// List page header + toolbar (search/filter bar)
+// ---------------------------------------------------------------------------
+
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.page-header-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.03);
+}
+
+.page-header-title {
+    font-size: 1.2rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    margin-bottom: 0.1rem;
+}
+
+.list-toolbar {
+    background: #fff;
+    border: 1px solid #eaecf2;
+    border-radius: $border-radius-lg;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.03);
+    padding: 0.85rem 1rem;
+}
+
+.search-box {
+    position: relative;
+    flex: 1 1 240px;
+    min-width: 200px;
+}
+
+.search-box i {
+    position: absolute;
+    left: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #9aa1b4;
+    font-size: 0.9rem;
+    pointer-events: none;
+}
+
+.search-box input {
+    padding-left: 2.25rem;
+}
+
+.pill-tabs {
+    background: #fff;
+    border: 1px solid #eaecf2;
+    border-radius: 999px;
+    padding: 0.35rem;
+    display: inline-flex;
+    max-width: 100%;
+}
+
+.pill-tabs .nav-link {
+    border-radius: 999px;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: #5a6178;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.pill-tabs .nav-link:hover {
+    background: #f4f5fb;
+}
+
+.pill-tabs .nav-link.active {
+    background: $primary;
+    color: #fff;
+    box-shadow: 0 4px 10px -3px rgba(79, 70, 229, 0.5);
+}
+
+// ---------------------------------------------------------------------------
+// Premium form styling
+// ---------------------------------------------------------------------------
+
+.card-body h6.fw-bold {
+    position: relative;
+    padding-left: 0.85rem;
+}
+
+.card-body h6.fw-bold::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.15rem;
+    bottom: 0.15rem;
+    width: 3px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, $primary, #7c73ff);
+}
+
+.form-label {
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: #384156;
+    margin-bottom: 0.4rem;
+}
+
+.form-control,
+.form-select {
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-control:hover:not(:disabled):not(:focus),
+.form-select:hover:not(:disabled):not(:focus) {
+    border-color: #c3c8d6;
+}
+
+.form-control::placeholder {
+    color: #aab0c0;
+}
+
+.form-switch .form-check-input {
+    width: 2.4em;
+    height: 1.3em;
+    cursor: pointer;
+}
+
+.form-switch .form-check-input:checked {
+    background-color: $primary;
+    border-color: $primary;
+}
+
+.form-check-label {
+    font-weight: 500;
+    font-size: 0.88rem;
+}
+
+// File inputs get a dashed "dropzone" look instead of the bare OS button.
+input[type='file'].form-control {
+    padding: 0.85rem 1rem;
+    border: 1.5px dashed #d3d7e4;
+    background: #fafbfd;
+    border-radius: $border-radius-sm;
+}
+
+input[type='file'].form-control:hover {
+    border-color: $primary;
+    background: rgba($primary, 0.03);
+}
+
+input[type='file'].form-control::file-selector-button {
+    margin-right: 0.75rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: $border-radius-sm;
+    border: 0;
+    background: rgba($primary, 0.1);
+    color: $primary;
+    font-weight: 600;
+    font-size: 0.82rem;
+    transition: background-color 0.15s ease;
+}
+
+input[type='file'].form-control:hover::file-selector-button {
+    background: rgba($primary, 0.18);
+}
+
+// Sticky action sidebar for long forms (mirrors the quotation builder summary).
+.sticky-sidebar {
+    position: sticky;
+    top: calc(var(--topbar-height) + 1rem);
+}
+
+// ---------------------------------------------------------------------------
+// Tom Select (searchable dropdowns) — match the app's theme
+// ---------------------------------------------------------------------------
+
+.ts-wrapper.form-select .ts-control,
+.ts-wrapper.single .ts-control {
+    border-radius: $border-radius-sm;
+    border-color: $input-border-color;
+}
+
+.ts-wrapper.form-select.focus .ts-control,
+.ts-wrapper.single.focus .ts-control {
+    border-color: $input-focus-border-color;
+    box-shadow: $input-focus-box-shadow;
+}
+
+.ts-dropdown {
+    border-radius: $border-radius-sm;
+    border-color: $input-border-color;
+    box-shadow: $box-shadow-lg;
+    overflow: hidden;
+}
+
+.ts-dropdown .active {
+    background-color: rgba($primary, 0.1);
+    color: $primary;
+}
+
+.ts-dropdown .ts-dropdown-content .option {
+    padding: 0.5rem 0.85rem;
+}
+
+.count-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    background: #f1f2f9;
+    color: #5a6178;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+// ---------------------------------------------------------------------------
+// Row leading icon/avatar + joined row-action button group
+// ---------------------------------------------------------------------------
+
+.row-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.78rem;
+    flex-shrink: 0;
+}
+
+.row-avatar.rounded-circle {
+    border-radius: 50%;
+}
+
+.row-actions {
+    display: inline-flex;
+    border: 1px solid #e7e9f2;
+    border-radius: $border-radius-sm;
+    overflow: hidden;
+}
+
+.row-actions .btn {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none !important;
+    background: #fff;
+}
+
+.row-actions .btn + .btn {
+    border-left: 1px solid #e7e9f2;
+}
+
+.row-actions .btn:hover {
+    background: #f6f7fb;
+}
+
+.row-actions form {
+    display: contents;
+}
+
+// ---------------------------------------------------------------------------
+// Pagination
+// ---------------------------------------------------------------------------
+
+.pagination {
+    gap: 0.25rem;
+}
+
+.page-link {
+    border: 1px solid #eaecf2;
+    border-radius: $border-radius-sm !important;
+    color: #475066;
+    font-weight: 600;
+    font-size: 0.85rem;
+    margin: 0;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.page-link:hover {
+    background: #f4f5fb;
+    color: $dark;
+    border-color: #e2e4f3;
+}
+
+.page-item.active .page-link {
+    background: $primary;
+    border-color: $primary;
+    box-shadow: 0 4px 10px -3px rgba(79, 70, 229, 0.5);
+}
+
+.page-item.disabled .page-link {
+    background: #fbfbfd;
+    color: #c2c6d6;
+}
+
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+
+.auth-shell {
+    min-height: 100vh;
+    display: flex;
+    align-items: stretch;
+}
+
+.auth-brand-panel {
+    background: radial-gradient(circle at top left, #6c63ff, $primary 60%);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 3rem;
+}
+
+// ---------------------------------------------------------------------------
+// Entrance animations — subtle fade + rise, staggered across page sections
+// so the page feels assembled rather than just appearing.
+// ---------------------------------------------------------------------------
+
+@keyframes fadeInUp {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+// No `transform` in the keyframes on purpose: any non-none transform value
+// (even a momentary translateY during the animation window) creates a new
+// CSS stacking context on that element, which silently traps dropdown-menus
+// (z-index:1000) rendered inside it below whatever sibling paints after it.
+// Since every page load replays this animation, that window recurs on every
+// navigation — so it must stay transform-free rather than just avoiding
+// `forwards`/`both` fill-modes (which only stops the transform from being
+// retained *after* the animation ends, not during it).
+.fade-in-up,
+.app-main > *,
+.app-main > .row > [class*='col-'] {
+    animation: fadeInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.app-main > *:nth-child(1) { animation-delay: 0.02s; }
+.app-main > *:nth-child(2) { animation-delay: 0.06s; }
+.app-main > *:nth-child(3) { animation-delay: 0.10s; }
+.app-main > *:nth-child(4) { animation-delay: 0.14s; }
+.app-main > *:nth-child(5) { animation-delay: 0.18s; }
+.app-main > *:nth-child(n+6) { animation-delay: 0.22s; }
+
+@for $i from 1 through 12 {
+    .app-main > .row > [class*='col-']:nth-child(#{$i}) {
+        animation-delay: #{0.03 * $i}s;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fade-in-up,
+    .app-main > *,
+    .app-main > .row > [class*='col-'] {
+        animation: none !important;
+    }
+}
+
+.skeleton {
+    background: linear-gradient(90deg, #eef0f5 25%, #f6f7fa 37%, #eef0f5 63%);
+    background-size: 400% 100%;
+    animation: skeleton-loading 1.4s ease infinite;
+    border-radius: $border-radius-sm;
+}
+
+@keyframes skeleton-loading {
+    0% { background-position: 100% 50%; }
+    100% { background-position: 0 50%; }
+}
+
+// ---------------------------------------------------------------------------
+// Point of Sale terminal
+// ---------------------------------------------------------------------------
+
+.pos-hero-stat {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: $border-radius-lg;
+    padding: 0.75rem 1.15rem;
+    min-width: 140px;
+}
+
+.pos-segmented {
+    display: inline-flex;
+    background: #f1f2f9;
+    border-radius: 999px;
+    padding: 0.25rem;
+    gap: 0.15rem;
+}
+
+.pos-segmented-btn {
+    border: 0;
+    background: transparent;
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    font-size: 0.83rem;
+    font-weight: 700;
+    color: #5a6178;
+    transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pos-segmented-btn.active {
+    background: #fff;
+    color: $primary;
+    box-shadow: $box-shadow-sm;
+}
+
+#items-container {
+    counter-reset: pos-row;
+}
+
+.pos-item-row {
+    counter-increment: pos-row;
+    position: relative;
+}
+
+.pos-row-badge {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, $primary, #7c73ff);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.pos-row-badge::before {
+    content: counter(pos-row);
+}
+
+.payment-method-chip input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.payment-method-chip label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    height: 100%;
+    padding: 0.65rem 0.4rem;
+    border: 1.5px solid #e7e9f2;
+    border-radius: $border-radius-sm;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #5a6178;
+    cursor: pointer;
+    text-align: center;
+    margin-bottom: 0;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.payment-method-chip label:hover {
+    border-color: #c3c8d6;
+}
+
+.payment-method-chip label i {
+    font-size: 1.1rem;
+}
+
+.payment-method-chip input:checked + label {
+    border-color: $primary;
+    background: rgba($primary, 0.08);
+    color: $primary;
+}
+
+// Reusable gradient callout box for a headline money figure (POS grand
+// total, invoice grand total / balance due). Defaults to the primary
+// indigo gradient; .is-success/.is-warning/.is-danger swap the gradient
+// for a status-tinted one (e.g. a fully-paid or overdue balance).
+.total-highlight {
+    background: linear-gradient(120deg, #423ce0 0%, $primary 60%, #7c73ff 100%);
+    border-radius: $border-radius-lg;
+    color: #fff;
+    padding: 1.1rem 1.25rem;
+    box-shadow: 0 12px 24px -10px rgba(79, 70, 229, 0.45);
+}
+
+.total-highlight.is-success {
+    background: linear-gradient(120deg, #0f8a4a 0%, $success 60%, #34d399 100%);
+    box-shadow: 0 12px 24px -10px rgba(22, 163, 74, 0.45);
+}
+
+.total-highlight.is-warning {
+    background: linear-gradient(120deg, #b45309 0%, $warning 60%, #fbbf24 100%);
+    box-shadow: 0 12px 24px -10px rgba(217, 119, 6, 0.45);
+}
+
+.total-highlight.is-danger {
+    background: linear-gradient(120deg, #a11e1e 0%, $danger 60%, #f87171 100%);
+    box-shadow: 0 12px 24px -10px rgba(220, 38, 38, 0.45);
+}
+
+@media (max-width: 991.98px) {
+    .app-sidebar {
+        transform: translateX(-100%);
+    }
+
+    .app-shell.sidebar-mobile-open .app-sidebar {
+        transform: translateX(0);
+        box-shadow: $box-shadow-lg;
+    }
+
+    .app-content,
+    .app-shell.sidebar-collapsed .app-content {
+        margin-left: 0;
+    }
+
+    .sidebar-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.35);
+        z-index: 1030;
+    }
+
+    .app-shell.sidebar-mobile-open .sidebar-backdrop {
+        display: block;
+    }
+}

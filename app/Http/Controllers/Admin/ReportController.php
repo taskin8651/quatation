@@ -1,0 +1,113 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Customer;
+use App\Models\Quotation;
+use App\Models\QuotationItem;
+use App\Models\TaxRate;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class ReportController extends Controller
+{
+    public function index(): View
+    {
+        return view('admin.reports.index');
+    }
+
+    public function quotations(Request $request): View
+    {
+        $quotations = Quotation::query()
+            ->with(['customer', 'creator'])
+            ->when($request->filled('customer_id'), fn ($q) => $q->where('customer_id', $request->integer('customer_id')))
+            ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')))
+            ->when($request->filled('user_id'), fn ($q) => $q->where('created_by', $request->integer('user_id')))
+            ->when($request->filled('date_from'), fn ($q) => $q->whereDate('quotation_date', '>=', $request->date('date_from')))
+            ->when($request->filled('date_to'), fn ($q) => $q->whereDate('quotation_date', '<=', $request->date('date_to')))
+            ->latest('quotation_date')
+            ->paginate(20)
+            ->withQueryString();
+
+        $customers = Customer::orderBy('name')->get();
+        $users = User::query()
+            ->when(! $request->user()->isSuperAdmin(), fn ($q) => $q->where('company_id', $request->user()->company_id))
+            ->orderBy('name')
+            ->get();
+
+        return view('admin.reports.quotations', compact('quotations', 'customers', 'users'));
+    }
+
+    public function sales(Request $request): View
+    {
+        $query = Quotation::query()
+            ->when($request->filled('date_from'), fn ($q) => $q->whereDate('quotation_date', '>=', $request->date('date_from')))
+            ->when($request->filled('date_to'), fn ($q) => $q->whereDate('quotation_date', '<=', $request->date('date_to')));
+
+        $summary = [
+            'total_value' => (clone $query)->sum('grand_total'),
+            'accepted_value' => (clone $query)->where('status', 'accepted')->sum('grand_total'),
+            'rejected_value' => (clone $query)->where('status', 'rejected')->sum('grand_total'),
+            'pending_value' => (clone $query)->whereIn('status', ['draft', 'sent', 'viewed'])->sum('grand_total'),
+        ];
+
+        $monthly = (clone $query)
+            ->selectRaw("DATE_FORMAT(quotation_date, '%Y-%m') as month, count(*) as total_count, sum(grand_total) as total_value, sum(case when status = 'accepted' then grand_total else 0 end) as accepted_value")
+            ->groupBy('month')
+            ->orderBy('month')
+            ->get();
+
+        return view('admin.reports.sales', compact('summary', 'monthly'));
+    }
+
+    public function customers(Request $request): View
+    {
+        $customers = Customer::query()
+            ->withCount('quotations')
+            ->withCount(['quotations as accepted_count' => fn ($q) => $q->where('status', 'accepted')])
+            ->withSum('quotations', 'grand_total')
+            ->withSum(['quotations as accepted_value' => fn ($q) => $q->where('status', 'accepted')], 'grand_total')
+            ->having('quotations_count', '>', 0)
+            ->orderByDesc('quotations_sum_grand_total')
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('admin.reports.customers', compact('customers'));
+    }
+
+    public function services(Request $request): View
+    {
+        $items = QuotationItem::query()
+            ->join('quotations', 'quotations.id', '=', 'quotation_items.quotation_id')
+            ->when(! $request->user()->isSuperAdmin(), fn ($q) => $q->where('quotations.company_id', $request->user()->company_id))
+            ->when($request->filled('date_from'), fn ($q) => $q->whereDate('quotations.quotation_date', '>=', $request->date('date_from')))
+            ->when($request->filled('date_to'), fn ($q) => $q->whereDate('quotations.quotation_date', '<=', $request->date('date_to')))
+            ->selectRaw('quotation_items.name, count(*) as times_quoted, sum(quotation_items.quantity) as total_quantity, sum(quotation_items.total) as revenue')
+            ->groupBy('quotation_items.name')
+            ->orderByDesc('revenue')
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('admin.reports.services', compact('items'));
+    }
+
+    public function tax(Request $request): View
+    {
+        $rows = QuotationItem::query()
+            ->join('quotations', 'quotations.id', '=', 'quotation_items.quotation_id')
+            ->leftJoin('tax_rates', 'tax_rates.id', '=', 'quotation_items.tax_rate_id')
+            ->when(! $request->user()->isSuperAdmin(), fn ($q) => $q->where('quotations.company_id', $request->user()->company_id))
+            ->when($request->filled('date_from'), fn ($q) => $q->whereDate('quotations.quotation_date', '>=', $request->date('date_from')))
+            ->when($request->filled('date_to'), fn ($q) => $q->whereDate('quotations.quotation_date', '<=', $request->date('date_to')))
+            ->selectRaw("COALESCE(tax_rates.name, 'No Tax') as tax_name, quotation_items.tax_rate_snapshot as rate, count(*) as line_count, sum(quotation_items.unit_price * quotation_items.quantity - quotation_items.discount_amount) as taxable_amount, sum(quotation_items.tax_amount) as tax_collected")
+            ->groupBy('tax_rates.name', 'quotation_items.tax_rate_snapshot')
+            ->orderByDesc('tax_collected')
+            ->get();
+
+        $totalTaxCollected = $rows->sum('tax_collected');
+
+        return view('admin.reports.tax', compact('rows', 'totalTaxCollected'));
+    }
+}
