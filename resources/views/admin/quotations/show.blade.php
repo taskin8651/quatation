@@ -3,6 +3,25 @@
 @section('title', $quotation->quotation_number)
 @section('page-title', 'Quotation Preview')
 
+@push('styles')
+    <style>
+        @media print {
+            body * { visibility: hidden; }
+            #quotation-document, #quotation-document * { visibility: visible; }
+            #quotation-document {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                margin: 0;
+                padding: 0;
+                box-shadow: none !important;
+                border: none !important;
+            }
+        }
+    </style>
+@endpush
+
 @section('content')
     @php
         $viewMeta = [
@@ -49,7 +68,7 @@
             @can('quotation.download')
                 <a href="{{ route('admin.quotations.pdf', $quotation) }}" class="btn btn-light border"><i class="bi bi-download me-1"></i>Download PDF</a>
             @endcan
-            <button type="button" class="btn btn-light border" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print</button>
+            <a href="{{ route('admin.quotations.print', $quotation) }}" target="_blank" class="btn btn-light border"><i class="bi bi-printer me-1"></i>Print</a>
             @can('quotation.create')
                 <form action="{{ route('admin.quotations.duplicate', $quotation) }}" method="POST">
                     @csrf

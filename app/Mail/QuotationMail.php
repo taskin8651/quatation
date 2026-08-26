@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Quotation;
+use App\Services\CompanyMailer;
 use App\Services\PdfService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
@@ -23,10 +24,12 @@ class QuotationMail extends Mailable
 
     public function envelope(): Envelope
     {
+        $smtp = CompanyMailer::resolveSettings($this->quotation->company);
+
         return new Envelope(
             from: new Address(
-                $this->quotation->company->email ?: config('mail.from.address'),
-                $this->quotation->company->name
+                ($smtp['from_address'] ?? null) ?: ($this->quotation->company->email ?: config('mail.from.address')),
+                ($smtp['from_name'] ?? null) ?: $this->quotation->company->name
             ),
             subject: "Quotation {$this->quotation->quotation_number} from {$this->quotation->company->name}",
         );

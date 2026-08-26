@@ -66,6 +66,7 @@ Route::middleware(['auth'])->prefix('admin')->as('admin.')->group(function () {
     Route::put('companies/{company}', [CompanyController::class, 'update'])->middleware('permission:company.edit')->name('companies.update');
     Route::patch('companies/{company}/toggle-status', [CompanyController::class, 'toggleStatus'])->middleware('permission:company.edit')->name('companies.toggle-status');
     Route::delete('companies/{company}', [CompanyController::class, 'destroy'])->middleware('permission:company.delete')->name('companies.destroy');
+    Route::post('companies/{company}/smtp-test', [CompanyController::class, 'sendTestEmail'])->middleware('permission:company.edit')->name('companies.smtp-test');
 
     // Customers
     Route::get('customers', [CustomerController::class, 'index'])->middleware('permission:customer.view')->name('customers.index');
@@ -146,6 +147,7 @@ Route::middleware(['auth'])->prefix('admin')->as('admin.')->group(function () {
     Route::post('quotations/{quotation}/send-email', [QuotationController::class, 'sendEmail'])->middleware('permission:quotation.send')->name('quotations.send-email');
     Route::patch('quotations/{quotation}/status', [QuotationController::class, 'updateStatus'])->middleware('permission:quotation.send')->name('quotations.status');
     Route::get('quotations/{quotation}/pdf', [QuotationPdfController::class, 'download'])->middleware('permission:quotation.download')->name('quotations.pdf');
+    Route::get('quotations/{quotation}/print', [QuotationPdfController::class, 'print'])->middleware('permission:quotation.view')->name('quotations.print');
 
     // Settings
     Route::get('settings', [SettingsController::class, 'edit'])->middleware('permission:settings.view')->name('settings.edit');

@@ -6,8 +6,9 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Quotation')</title>
     <link rel="stylesheet" href="{{ versioned_asset('css/app.css') }}">
+    @stack('styles')
 </head>
-<body style="background:#f5f6fa;">
+<body style="background: radial-gradient(circle at top, #eef0ff 0%, #f5f6fa 42%, #f5f6fa 100%); min-height: 100vh;">
     <div class="container py-4 py-md-5" style="max-width:900px;">
         @yield('content')
     </div>

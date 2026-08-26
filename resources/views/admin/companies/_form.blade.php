@@ -139,6 +139,60 @@
                 </div>
             </div>
         </div>
+
+        @if (($company->exists ?? false) && isset($smtp) && auth()->user()->isSuperAdmin())
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <h6 class="fw-bold mb-0">Email / SMTP Settings <span class="badge text-bg-secondary-subtle text-secondary">Super Admin only</span></h6>
+                        @if ($smtpConfigured)
+                            <span class="badge text-bg-success-subtle text-success"><i class="bi bi-check-circle me-1"></i>Configured</span>
+                        @else
+                            <span class="badge text-bg-light border text-secondary">Not configured</span>
+                        @endif
+                    </div>
+                    <p class="text-secondary small mb-3">This company's quotation emails are sent using these credentials. If left blank, the system default mailer is used instead.</p>
+
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <label class="form-label fw-semibold">SMTP Host</label>
+                            <input type="text" name="smtp[host]" value="{{ old('smtp.host', $smtp['host']) }}" class="form-control @error('smtp.host') is-invalid @enderror" placeholder="smtp.gmail.com">
+                            @error('smtp.host')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-semibold">Port</label>
+                            <input type="number" name="smtp[port]" value="{{ old('smtp.port', $smtp['port']) }}" class="form-control @error('smtp.port') is-invalid @enderror" placeholder="587">
+                            @error('smtp.port')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Username</label>
+                            <input type="text" name="smtp[username]" value="{{ old('smtp.username', $smtp['username']) }}" class="form-control" placeholder="you@company.com">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Password</label>
+                            <input type="password" name="smtp[password]" value="{{ old('smtp.password') }}" class="form-control" placeholder="{{ $smtpConfigured ? '••••••••  (leave blank to keep)' : '' }}" autocomplete="new-password">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-semibold">Encryption</label>
+                            <select name="smtp[encryption]" class="form-select">
+                                @foreach (['tls' => 'TLS (recommended)', 'ssl' => 'SSL', 'none' => 'None'] as $value => $label)
+                                    <option value="{{ $value }}" {{ old('smtp.encryption', $smtp['encryption']) === $value ? 'selected' : '' }}>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-semibold">From Address</label>
+                            <input type="email" name="smtp[from_address]" value="{{ old('smtp.from_address', $smtp['from_address']) }}" class="form-control @error('smtp.from_address') is-invalid @enderror" placeholder="quotes@company.com">
+                            @error('smtp.from_address')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-semibold">From Name</label>
+                            <input type="text" name="smtp[from_name]" value="{{ old('smtp.from_name', $smtp['from_name']) }}" class="form-control" placeholder="Company Name">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endif
     </div>
 
     <div class="col-lg-4 sticky-sidebar" style="align-self:flex-start;">

@@ -16,11 +16,42 @@
 
     <x-page-header icon="graph-up" title="Reports" description="Real-time insights across quotations, customers, sales, tax and services." color="primary" />
 
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+            <div class="stat-card h-100">
+                <div class="stat-icon bg-primary-subtle text-primary mb-2"><i class="bi bi-file-earmark-text"></i></div>
+                <div class="stat-value js-count-up" data-count-to="{{ $overview['total_quotations'] }}">0</div>
+                <div class="text-secondary small">Total Quotations</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-card h-100">
+                <div class="stat-icon bg-info-subtle text-info mb-2"><i class="bi bi-cash-stack"></i></div>
+                <div class="stat-value js-count-up" data-count-to="{{ (float) $overview['total_value'] }}" data-count-prefix="₹">₹0</div>
+                <div class="text-secondary small">Total Quotation Value</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-card h-100">
+                <div class="stat-icon bg-success-subtle text-success mb-2"><i class="bi bi-check-circle"></i></div>
+                <div class="stat-value text-success js-count-up" data-count-to="{{ (float) $overview['accepted_value'] }}" data-count-prefix="₹">₹0</div>
+                <div class="text-secondary small">Accepted Value</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-card h-100">
+                <div class="stat-icon bg-warning-subtle text-warning mb-2"><i class="bi bi-people"></i></div>
+                <div class="stat-value js-count-up" data-count-to="{{ $overview['active_customers'] }}">0</div>
+                <div class="text-secondary small">Active Customers</div>
+            </div>
+        </div>
+    </div>
+
     <div class="row g-3">
         @foreach ($reports as $report)
             <div class="col-md-6 col-lg-4">
                 <a href="{{ route($report['route']) }}" class="text-decoration-none">
-                    <div class="card card-hover h-100">
+                    <div class="card card-hover border-0 shadow-sm rounded-4 h-100">
                         <div class="card-body">
                             <div class="stat-icon bg-{{ $report['color'] }}-subtle text-{{ $report['color'] }} mb-3">
                                 <i class="bi bi-{{ $report['icon'] }}"></i>

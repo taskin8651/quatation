@@ -6,6 +6,39 @@
 @section('content')
     <x-page-header icon="bar-chart" title="Quotation Report" description="Filter by customer, status, date range and user." color="primary" />
 
+    @php $winRate = $stats['count'] > 0 ? ($stats['accepted_count'] / $stats['count']) * 100 : 0; @endphp
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+            <div class="stat-card h-100">
+                <div class="stat-icon bg-primary-subtle text-primary mb-2"><i class="bi bi-file-earmark-text"></i></div>
+                <div class="stat-value">{{ number_format($stats['count']) }}</div>
+                <div class="text-secondary small">Matching Quotations</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-card h-100">
+                <div class="stat-icon bg-info-subtle text-info mb-2"><i class="bi bi-cash-stack"></i></div>
+                <div class="stat-value">₹{{ number_format($stats['total_value'], 2) }}</div>
+                <div class="text-secondary small">Total Value</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-card h-100">
+                <div class="stat-icon bg-success-subtle text-success mb-2"><i class="bi bi-check-circle"></i></div>
+                <div class="stat-value text-success">₹{{ number_format($stats['accepted_value'], 2) }}</div>
+                <div class="text-secondary small">Accepted &middot; {{ number_format($stats['accepted_count']) }}</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-card h-100">
+                <div class="stat-icon bg-warning-subtle text-warning mb-2"><i class="bi bi-trophy"></i></div>
+                <div class="stat-value">{{ round($winRate) }}%</div>
+                <div class="text-secondary small">Win Rate</div>
+            </div>
+        </div>
+    </div>
+
     <form method="GET" class="list-toolbar mb-3">
         <div class="d-flex flex-wrap gap-2 align-items-center">
             <select name="customer_id" class="form-select ts-select" data-placeholder="All Customers" style="max-width:220px;">
@@ -29,11 +62,14 @@
             <input type="date" name="date_from" value="{{ request('date_from') }}" class="form-control" style="max-width:160px;">
             <span class="text-secondary small">to</span>
             <input type="date" name="date_to" value="{{ request('date_to') }}" class="form-control" style="max-width:160px;">
-            <button class="btn btn-light border" type="submit"><i class="bi bi-search"></i></button>
+            <button class="btn btn-primary" type="submit"><i class="bi bi-search me-1"></i>Search</button>
+            @if (request()->anyFilled(['customer_id', 'status', 'user_id', 'date_from', 'date_to']))
+                <a href="{{ route('admin.reports.quotations') }}" class="btn btn-light border">Clear</a>
+            @endif
         </div>
     </form>
 
-    <div class="card">
+    <div class="card border-0 shadow-sm rounded-4">
         <div class="card-body p-0">
             @if ($quotations->isEmpty())
                 <x-empty-state icon="bar-chart" title="No quotations match these filters" />
@@ -58,14 +94,14 @@
                                     <td>{{ $quotation->creator->name ?? '—' }}</td>
                                     <td>{{ $quotation->quotation_date->format('d M Y') }}</td>
                                     <td><x-status-badge :status="$quotation->status" /></td>
-                                    <td class="text-end pe-4">₹{{ number_format($quotation->grand_total, 2) }}</td>
+                                    <td class="text-end pe-4 tnum fw-semibold">₹{{ number_format($quotation->grand_total, 2) }}</td>
                                 </tr>
                             @endforeach
                         </tbody>
                         <tfoot>
                             <tr class="fw-bold">
-                                <td class="ps-4" colspan="5">Total (this page)</td>
-                                <td class="text-end pe-4">₹{{ number_format($quotations->sum('grand_total'), 2) }}</td>
+                                <td class="ps-4" colspan="5">Total ({{ $stats['count'] }} matching quotations)</td>
+                                <td class="text-end pe-4 tnum">₹{{ number_format($stats['total_value'], 2) }}</td>
                             </tr>
                         </tfoot>
                     </table>

@@ -15,21 +15,34 @@ class ReportController extends Controller
 {
     public function index(): View
     {
-        return view('admin.reports.index');
+        $overview = [
+            'total_quotations' => Quotation::count(),
+            'total_value' => Quotation::sum('grand_total'),
+            'accepted_value' => Quotation::where('status', 'accepted')->sum('grand_total'),
+            'active_customers' => Customer::has('quotations')->count(),
+        ];
+
+        return view('admin.reports.index', compact('overview'));
     }
 
     public function quotations(Request $request): View
     {
-        $quotations = Quotation::query()
+        $query = Quotation::query()
             ->with(['customer', 'creator'])
             ->when($request->filled('customer_id'), fn ($q) => $q->where('customer_id', $request->integer('customer_id')))
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')))
             ->when($request->filled('user_id'), fn ($q) => $q->where('created_by', $request->integer('user_id')))
             ->when($request->filled('date_from'), fn ($q) => $q->whereDate('quotation_date', '>=', $request->date('date_from')))
-            ->when($request->filled('date_to'), fn ($q) => $q->whereDate('quotation_date', '<=', $request->date('date_to')))
-            ->latest('quotation_date')
-            ->paginate(20)
-            ->withQueryString();
+            ->when($request->filled('date_to'), fn ($q) => $q->whereDate('quotation_date', '<=', $request->date('date_to')));
+
+        $stats = [
+            'count' => (clone $query)->count(),
+            'total_value' => (clone $query)->sum('grand_total'),
+            'accepted_count' => (clone $query)->where('status', 'accepted')->count(),
+            'accepted_value' => (clone $query)->where('status', 'accepted')->sum('grand_total'),
+        ];
+
+        $quotations = $query->latest('quotation_date')->paginate(20)->withQueryString();
 
         $customers = Customer::orderBy('name')->get();
         $users = User::query()
@@ -37,7 +50,7 @@ class ReportController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('admin.reports.quotations', compact('quotations', 'customers', 'users'));
+        return view('admin.reports.quotations', compact('quotations', 'customers', 'users', 'stats'));
     }
 
     public function sales(Request $request): View
@@ -47,9 +60,13 @@ class ReportController extends Controller
             ->when($request->filled('date_to'), fn ($q) => $q->whereDate('quotation_date', '<=', $request->date('date_to')));
 
         $summary = [
+            'total_count' => (clone $query)->count(),
             'total_value' => (clone $query)->sum('grand_total'),
+            'accepted_count' => (clone $query)->where('status', 'accepted')->count(),
             'accepted_value' => (clone $query)->where('status', 'accepted')->sum('grand_total'),
+            'rejected_count' => (clone $query)->where('status', 'rejected')->count(),
             'rejected_value' => (clone $query)->where('status', 'rejected')->sum('grand_total'),
+            'pending_count' => (clone $query)->whereIn('status', ['draft', 'sent', 'viewed'])->count(),
             'pending_value' => (clone $query)->whereIn('status', ['draft', 'sent', 'viewed'])->sum('grand_total'),
         ];
 
@@ -74,23 +91,42 @@ class ReportController extends Controller
             ->paginate(20)
             ->withQueryString();
 
-        return view('admin.reports.customers', compact('customers'));
+        $stats = [
+            'total_customers' => $customers->total(),
+            'total_value' => Quotation::sum('grand_total'),
+            'accepted_value' => Quotation::where('status', 'accepted')->sum('grand_total'),
+        ];
+
+        return view('admin.reports.customers', compact('customers', 'stats'));
     }
 
     public function services(Request $request): View
     {
-        $items = QuotationItem::query()
+        $base = QuotationItem::query()
             ->join('quotations', 'quotations.id', '=', 'quotation_items.quotation_id')
             ->when(! $request->user()->isSuperAdmin(), fn ($q) => $q->where('quotations.company_id', $request->user()->company_id))
             ->when($request->filled('date_from'), fn ($q) => $q->whereDate('quotations.quotation_date', '>=', $request->date('date_from')))
-            ->when($request->filled('date_to'), fn ($q) => $q->whereDate('quotations.quotation_date', '<=', $request->date('date_to')))
+            ->when($request->filled('date_to'), fn ($q) => $q->whereDate('quotations.quotation_date', '<=', $request->date('date_to')));
+
+        $totals = (clone $base)
+            ->selectRaw('count(distinct quotation_items.name) as unique_items, sum(quotation_items.total) as total_revenue, sum(quotation_items.quantity) as total_quantity')
+            ->first();
+
+        $items = (clone $base)
             ->selectRaw('quotation_items.name, count(*) as times_quoted, sum(quotation_items.quantity) as total_quantity, sum(quotation_items.total) as revenue')
             ->groupBy('quotation_items.name')
             ->orderByDesc('revenue')
             ->paginate(20)
             ->withQueryString();
 
-        return view('admin.reports.services', compact('items'));
+        $topRevenue = (float) ((clone $base)
+            ->selectRaw('sum(quotation_items.total) as revenue')
+            ->groupBy('quotation_items.name')
+            ->orderByDesc('revenue')
+            ->limit(1)
+            ->value('revenue') ?? 0);
+
+        return view('admin.reports.services', compact('items', 'totals', 'topRevenue'));
     }
 
     public function tax(Request $request): View
@@ -107,7 +143,8 @@ class ReportController extends Controller
             ->get();
 
         $totalTaxCollected = $rows->sum('tax_collected');
+        $totalTaxable = $rows->sum('taxable_amount');
 
-        return view('admin.reports.tax', compact('rows', 'totalTaxCollected'));
+        return view('admin.reports.tax', compact('rows', 'totalTaxCollected', 'totalTaxable'));
     }
 }

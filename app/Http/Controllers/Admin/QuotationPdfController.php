@@ -18,4 +18,9 @@ class QuotationPdfController extends Controller
 
         return $pdf->download($quotation->quotation_number.'.pdf');
     }
+
+    public function print(Quotation $quotation, PdfService $pdfService): Response
+    {
+        return $pdfService->quotation($quotation)->stream($quotation->quotation_number.'.pdf');
+    }
 }

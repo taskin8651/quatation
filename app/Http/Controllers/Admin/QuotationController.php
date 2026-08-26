@@ -14,6 +14,7 @@ use App\Models\TaxRate;
 use App\Mail\QuotationMail;
 use App\Models\TermsCondition;
 use App\Services\ActivityLogger;
+use App\Services\CompanyMailer;
 use App\Services\QuotationCalculationService;
 use App\Services\QuotationNumberService;
 use Illuminate\Http\JsonResponse;
@@ -225,7 +226,9 @@ class QuotationController extends Controller
 
         $message = $request->input('message') ?: "Please find attached quotation {$quotation->quotation_number}. You can view, accept or reject it online using the link below.";
 
-        Mail::to($quotation->customer->email)->send(new QuotationMail($quotation, $message));
+        Mail::mailer(CompanyMailer::mailerFor($quotation->company))
+            ->to($quotation->customer->email)
+            ->send(new QuotationMail($quotation, $message));
 
         if ($quotation->status === 'draft') {
             $quotation->update(['status' => 'sent', 'sent_at' => now()]);

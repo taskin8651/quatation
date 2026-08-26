@@ -4,7 +4,9 @@
     <meta charset="utf-8">
     <title>{{ $invoice->invoice_number }}</title>
     <style>
+        @page { margin: 0; }
         * { box-sizing: border-box; }
+        html { margin: 0; }
         body { font-family: 'DejaVu Sans Mono', monospace; font-size: 10px; color: #000; margin: 0; }
         .container { padding: 10px 12px; }
         table { border-collapse: collapse; width: 100%; }
@@ -14,7 +16,8 @@
         .bold { font-weight: bold; }
         .shop-name { font-size: 14px; font-weight: bold; }
         .divider { border-top: 1px dashed #000; margin: 6px 0; }
-        .items-table td, .items-table th { padding: 2px 0; font-size: 9.5px; vertical-align: top; }
+        .items-table { table-layout: fixed; }
+        .items-table td, .items-table th { padding: 2px 0; font-size: 9.5px; vertical-align: top; word-wrap: break-word; }
         .totals-table td { padding: 1px 0; font-size: 10px; }
         .grand-total td { font-size: 12px; font-weight: bold; border-top: 1px dashed #000; padding-top: 4px; }
         .footer { margin-top: 10px; }
@@ -44,12 +47,18 @@
         <div class="divider"></div>
 
         <table class="items-table">
+            <colgroup>
+                <col style="width:46%;">
+                <col style="width:14%;">
+                <col style="width:20%;">
+                <col style="width:20%;">
+            </colgroup>
             <thead>
                 <tr>
-                    <th style="width:46%; text-align:left;">Item</th>
-                    <th style="width:14%; text-align:right;">Qty</th>
-                    <th style="width:20%; text-align:right;">Price</th>
-                    <th style="width:20%; text-align:right;">Total</th>
+                    <th style="text-align:left;">Item</th>
+                    <th style="text-align:right;">Qty</th>
+                    <th style="text-align:right;">Price</th>
+                    <th style="text-align:right;">Total</th>
                 </tr>
             </thead>
             <tbody>
