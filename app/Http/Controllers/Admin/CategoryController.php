@@ -54,8 +54,10 @@ class CategoryController extends Controller
         return redirect()->route('admin.categories.index')->with('success', 'Category created successfully.');
     }
 
-    public function edit(Category $category): View
+    public function edit(Request $request, Category $category): View
     {
+        $this->ensureAccess($request, $category);
+
         $customFields = CustomField::where('status', true)->orderBy('label')->get();
         $assignedFieldIds = $category->customFieldAssignments()->pluck('custom_field_id')->all();
 
@@ -64,6 +66,8 @@ class CategoryController extends Controller
 
     public function update(UpdateCategoryRequest $request, Category $category): RedirectResponse
     {
+        $this->ensureAccess($request, $category);
+
         $data = $request->validated();
         $data['slug'] = $data['slug'] ?? Str::slug($data['name']);
         $data['status'] = $request->boolean('status', true);
@@ -81,11 +85,22 @@ class CategoryController extends Controller
         return redirect()->route('admin.categories.index')->with('success', 'Category updated successfully.');
     }
 
-    public function destroy(Category $category): RedirectResponse
+    public function destroy(Request $request, Category $category): RedirectResponse
     {
+        $this->ensureAccess($request, $category);
+
         $category->delete();
 
         return redirect()->route('admin.categories.index')->with('success', 'Category deleted successfully.');
+    }
+
+    private function ensureAccess(Request $request, Category $category): void
+    {
+        abort_unless(
+            $request->user()->isSuperAdmin() || $category->company_id === $request->user()->company_id,
+            403,
+            'You cannot modify a shared default category.'
+        );
     }
 
     private function syncCustomFields(Category $category, array $customFieldIds): void

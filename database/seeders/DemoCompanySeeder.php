@@ -3,13 +3,16 @@
 namespace Database\Seeders;
 
 use App\Models\Company;
+use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\PermissionRegistrar;
 
 class DemoCompanySeeder extends Seeder
 {
     public function run(): void
     {
-        Company::firstOrCreate(
+        $company = Company::firstOrCreate(
             ['name' => 'Demo IT Solutions'],
             [
                 'legal_name' => 'Demo IT Solutions Private Limited',
@@ -41,5 +44,21 @@ class DemoCompanySeeder extends Seeder
                 'status' => true,
             ]
         );
+
+        // This seeder only ever runs in local/testing (see DatabaseSeeder), so a
+        // fixed, well-known password is fine here — it never reaches a real deploy.
+        $admin = User::firstOrCreate(
+            ['email' => 'admin@demoitsolutions.test'],
+            [
+                'name' => 'Demo Admin',
+                'password' => Hash::make('password'),
+                'company_id' => $company->id,
+                'status' => true,
+                'email_verified_at' => now(),
+            ]
+        );
+
+        app(PermissionRegistrar::class)->setPermissionsTeamId($company->id);
+        $admin->syncRoles(['Admin']);
     }
 }

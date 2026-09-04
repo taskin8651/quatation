@@ -10,6 +10,7 @@ use App\Models\Customer;
 use App\Models\Invoice;
 use App\Models\Item;
 use App\Models\TaxRate;
+use App\Models\TermsCondition;
 use App\Services\PosService;
 use App\Services\QuotationCalculationService;
 use Illuminate\Http\JsonResponse;
@@ -33,6 +34,7 @@ class PosController extends Controller
             'categories' => Category::where('status', true)->with(['modules' => fn ($q) => $q->where('status', true)])->orderBy('name')->get(),
             'catalogItems' => Item::where('status', true)->orderBy('name')->get(['id', 'category_id', 'module_id', 'name']),
             'taxRates' => TaxRate::where('status', true)->orderBy('name')->get(),
+            'terms' => TermsCondition::where('status', true)->orderBy('type')->get(),
             'todaySalesCount' => (clone $todaySales)->count(),
             'todaySalesTotal' => (clone $todaySales)->sum('grand_total'),
         ]);

@@ -822,15 +822,130 @@ input[type='file'].form-control:hover::file-selector-button {
     min-height: 100vh;
     display: flex;
     align-items: stretch;
+    background: $body-bg;
 }
 
 .auth-brand-panel {
-    background: radial-gradient(circle at top left, #6c63ff, $primary 60%);
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(circle at 15% 15%, #7c73ff, $primary 55%, #3730a3 100%);
     color: #fff;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: 3rem;
+    padding: 3.5rem;
+    isolation: isolate;
+}
+
+.auth-brand-panel::before,
+.auth-brand-panel::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.10);
+    z-index: -1;
+}
+
+.auth-brand-panel::before {
+    width: 320px;
+    height: 320px;
+    top: -120px;
+    right: -100px;
+}
+
+.auth-brand-panel::after {
+    width: 260px;
+    height: 260px;
+    bottom: -110px;
+    left: -80px;
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.auth-brand-panel .brand-mark {
+    box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.35);
+}
+
+.auth-feature-list {
+    list-style: none;
+    padding: 0;
+    margin: 2rem 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+.auth-feature-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.95rem;
+    opacity: 0.92;
+}
+
+.auth-feature-list .bi {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.16);
+    font-size: 0.95rem;
+}
+
+.auth-form-panel {
+    background: $body-bg;
+}
+
+.auth-card {
+    background: #fff;
+    border-radius: $border-radius-xl;
+    border: 1px solid #eef0f7;
+    box-shadow: 0 20px 45px -20px rgba(16, 24, 40, 0.18);
+    padding: 2.5rem;
+}
+
+.auth-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    background: rgba($primary, 0.08);
+    color: $primary;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+}
+
+.auth-card .input-group-text {
+    background: #fbfbfd;
+    border-color: $input-border-color;
+    color: $secondary;
+}
+
+.auth-card .form-control:focus {
+    z-index: 3;
+}
+
+.auth-card .btn-primary {
+    background: linear-gradient(135deg, #6a63f6, $primary 70%);
+    border: none;
+    box-shadow: 0 10px 24px -8px rgba(79, 70, 229, 0.55);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.auth-card .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 14px 28px -8px rgba(79, 70, 229, 0.6);
+}
+
+.auth-footer-note {
+    color: $secondary;
+    font-size: 0.82rem;
 }
 
 // ---------------------------------------------------------------------------

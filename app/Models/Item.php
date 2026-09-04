@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Models\Concerns\BelongsToCompany;
+use App\Models\Concerns\BelongsToCompanyWithDefaults;
 use App\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -14,7 +14,7 @@ use Illuminate\Support\Collection;
 
 class Item extends Model
 {
-    use HasFactory, SoftDeletes, BelongsToCompany, LogsActivity;
+    use HasFactory, SoftDeletes, BelongsToCompanyWithDefaults, LogsActivity;
 
     protected $fillable = [
         'category_id', 'module_id', 'company_id', 'item_type', 'name', 'sku', 'slug',

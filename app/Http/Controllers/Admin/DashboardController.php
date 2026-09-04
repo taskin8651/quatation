@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Customer;
+use App\Models\Expense;
 use App\Models\FollowUp;
 use App\Models\Invoice;
 use App\Models\Payment;
@@ -73,6 +74,8 @@ class DashboardController extends Controller
         $recentCustomers = Customer::latest()->limit(5)->get();
 
         $unpaidInvoices = Invoice::whereNotIn('status', ['paid', 'cancelled', 'draft']);
+        $collectedThisMonth = Payment::whereMonth('payment_date', now()->month)->whereYear('payment_date', now()->year)->sum('amount');
+        $expensesThisMonth = Expense::whereMonth('expense_date', now()->month)->whereYear('expense_date', now()->year)->sum('amount');
         $finance = [
             'outstanding' => (clone $unpaidInvoices)->sum('grand_total') - (clone $unpaidInvoices)->sum('paid_amount'),
             'overdue' => Invoice::whereNotIn('status', ['paid', 'cancelled'])
@@ -80,8 +83,10 @@ class DashboardController extends Controller
                 ->get()
                 ->sum(fn (Invoice $i) => $i->balanceDue()),
             'overdue_count' => Invoice::whereNotIn('status', ['paid', 'cancelled'])->whereDate('due_date', '<', now())->count(),
-            'collected_this_month' => Payment::whereMonth('payment_date', now()->month)->whereYear('payment_date', now()->year)->sum('amount'),
+            'collected_this_month' => $collectedThisMonth,
             'invoiced_this_month' => Invoice::whereMonth('invoice_date', now()->month)->whereYear('invoice_date', now()->year)->sum('grand_total'),
+            'expenses_this_month' => $expensesThisMonth,
+            'net_cash_flow_this_month' => $collectedThisMonth - $expensesThisMonth,
         ];
 
         $upcomingFollowUps = FollowUp::with('customer')

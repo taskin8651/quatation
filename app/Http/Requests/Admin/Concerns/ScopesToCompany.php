@@ -14,11 +14,20 @@ use Illuminate\Validation\Rules\Unique;
  */
 trait ScopesToCompany
 {
+    /**
+     * Allows the user's own rows plus shared/system rows (company_id NULL) —
+     * mirrors CompanyOrSharedScope so a shared tax rate, terms & conditions
+     * entry, quotation template, item, category, module, or custom field
+     * (all BelongsToCompanyWithDefaults models) can still be referenced by ID
+     * from a form even though it isn't owned by this company. Tables that
+     * never have a NULL company_id (e.g. customers) are unaffected — the
+     * "or null" half simply never matches any row there.
+     */
     protected function scopedExists(string $table, string $column = 'id'): Exists
     {
         return Rule::exists($table, $column)->where(function ($query) {
             if (! auth()->user()?->isSuperAdmin()) {
-                $query->where('company_id', auth()->user()?->company_id);
+                $query->where(fn ($q) => $q->where('company_id', auth()->user()?->company_id)->orWhereNull('company_id'));
             }
         });
     }

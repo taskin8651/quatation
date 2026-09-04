@@ -15,7 +15,7 @@ trait BelongsToCompany
         static::addGlobalScope(new CompanyScope);
 
         static::creating(function (Model $model) {
-            if (empty($model->company_id) && auth()->check() && ! auth()->user()->hasRole('Super Admin')) {
+            if (empty($model->company_id) && auth()->check() && ! auth()->user()->is_super_admin) {
                 $model->company_id = auth()->user()->company_id;
             }
         });

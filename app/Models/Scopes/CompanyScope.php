@@ -16,7 +16,7 @@ class CompanyScope implements Scope
 
         $user = auth()->user();
 
-        if ($user->hasRole('Super Admin')) {
+        if ($user->is_super_admin) {
             return;
         }
 

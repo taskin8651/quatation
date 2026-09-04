@@ -20,7 +20,7 @@ class PdfService
 
     public function invoice(Invoice $invoice): PdfInstance
     {
-        $invoice->loadMissing(['company', 'customer', 'items.taxRate']);
+        $invoice->loadMissing(['company', 'customer', 'items.taxRate', 'terms']);
 
         return Pdf::loadView('pdf.invoice', ['invoice' => $invoice])
             ->setPaper('a4', 'portrait');
@@ -28,7 +28,7 @@ class PdfService
 
     public function invoicePos(Invoice $invoice): PdfInstance
     {
-        $invoice->loadMissing(['company', 'customer', 'items.taxRate', 'payments']);
+        $invoice->loadMissing(['company', 'customer', 'items.taxRate', 'payments', 'terms']);
 
         return Pdf::loadView('pdf.invoice-pos', ['invoice' => $invoice])
             ->setPaper([0, 0, 226.77, $this->estimatePosReceiptHeight($invoice)]);
@@ -65,6 +65,13 @@ class PdfService
         $lines += 2; // grand total, paid
         if ($invoice->balanceDue() > 0) $lines++;
         if ($invoice->payments->isNotEmpty()) $lines++;
+
+        if ($invoice->terms->isNotEmpty()) {
+            $lines++; // "Terms & Conditions" heading
+            foreach ($invoice->terms as $term) {
+                $lines += max(1, (int) ceil(mb_strlen($term->title) / 34));
+            }
+        }
 
         $lines++; // footer
 

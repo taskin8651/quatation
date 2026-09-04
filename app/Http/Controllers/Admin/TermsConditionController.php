@@ -39,13 +39,17 @@ class TermsConditionController extends Controller
         return redirect()->route('admin.terms-conditions.index')->with('success', 'Terms & conditions created successfully.');
     }
 
-    public function edit(TermsCondition $termsCondition): View
+    public function edit(Request $request, TermsCondition $termsCondition): View
     {
+        $this->ensureAccess($request, $termsCondition);
+
         return view('admin.terms-conditions.edit', compact('termsCondition'));
     }
 
     public function update(UpdateTermsConditionRequest $request, TermsCondition $termsCondition): RedirectResponse
     {
+        $this->ensureAccess($request, $termsCondition);
+
         $data = $request->validated();
         $data['status'] = $request->boolean('status', true);
 
@@ -54,10 +58,21 @@ class TermsConditionController extends Controller
         return redirect()->route('admin.terms-conditions.index')->with('success', 'Terms & conditions updated successfully.');
     }
 
-    public function destroy(TermsCondition $termsCondition): RedirectResponse
+    public function destroy(Request $request, TermsCondition $termsCondition): RedirectResponse
     {
+        $this->ensureAccess($request, $termsCondition);
+
         $termsCondition->delete();
 
         return redirect()->route('admin.terms-conditions.index')->with('success', 'Terms & conditions deleted successfully.');
+    }
+
+    private function ensureAccess(Request $request, TermsCondition $termsCondition): void
+    {
+        abort_unless(
+            $request->user()->isSuperAdmin() || $termsCondition->company_id === $request->user()->company_id,
+            403,
+            'You cannot modify a shared default terms & conditions entry.'
+        );
     }
 }

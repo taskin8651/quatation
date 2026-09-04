@@ -16,8 +16,14 @@
             </div>
             <h1 class="display-6 fw-bold mb-3">Quotations that close deals faster.</h1>
             <p class="fs-5 opacity-75">Build, send and track professional IT quotations — services, hardware, packages and more — from one modern dashboard.</p>
+
+            <ul class="auth-feature-list">
+                <li><i class="bi bi-lightning-charge-fill"></i> Create branded quotations in minutes</li>
+                <li><i class="bi bi-graph-up-arrow"></i> Track status from draft to paid</li>
+                <li><i class="bi bi-shield-lock-fill"></i> Role-based access, fully audited</li>
+            </ul>
         </div>
-        <div class="col-lg-7 d-flex align-items-center justify-content-center p-4">
+        <div class="col-lg-7 d-flex align-items-center justify-content-center p-4 auth-form-panel">
             <div style="width:100%;max-width:420px;">
                 @yield('content')
             </div>

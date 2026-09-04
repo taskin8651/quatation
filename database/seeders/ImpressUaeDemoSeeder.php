@@ -10,6 +10,7 @@ use App\Models\TaxRate;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\PermissionRegistrar;
 
 class ImpressUaeDemoSeeder extends Seeder
 {
@@ -114,6 +115,7 @@ class ImpressUaeDemoSeeder extends Seeder
             'status' => true,
             'email_verified_at' => now(),
         ]);
+        app(PermissionRegistrar::class)->setPermissionsTeamId($company->id);
         $admin->assignRole('Admin');
 
         $vat5 = TaxRate::create([

@@ -68,6 +68,12 @@ class PosService
                 $invoice->items()->create($line);
             }
 
+            $sync = [];
+            foreach (array_values($data['term_ids'] ?? []) as $index => $termId) {
+                $sync[$termId] = ['sort_order' => $index];
+            }
+            $invoice->terms()->sync($sync);
+
             if ($paidAmount > 0) {
                 $payment = Payment::create([
                     'company_id' => $company->id,

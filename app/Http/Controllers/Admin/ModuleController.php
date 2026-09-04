@@ -54,8 +54,10 @@ class ModuleController extends Controller
         return redirect()->route('admin.modules.index')->with('success', 'Module created successfully.');
     }
 
-    public function edit(Module $module): View
+    public function edit(Request $request, Module $module): View
     {
+        $this->ensureAccess($request, $module);
+
         $categories = Category::where('status', true)->orderBy('name')->get();
         $customFields = CustomField::where('status', true)->orderBy('label')->get();
         $assignedFieldIds = $module->customFieldAssignments()->pluck('custom_field_id')->all();
@@ -65,6 +67,8 @@ class ModuleController extends Controller
 
     public function update(UpdateModuleRequest $request, Module $module): RedirectResponse
     {
+        $this->ensureAccess($request, $module);
+
         $data = $request->validated();
         $data['slug'] = $data['slug'] ?? Str::slug($data['name']);
         $data['status'] = $request->boolean('status', true);
@@ -75,11 +79,22 @@ class ModuleController extends Controller
         return redirect()->route('admin.modules.index')->with('success', 'Module updated successfully.');
     }
 
-    public function destroy(Module $module): RedirectResponse
+    public function destroy(Request $request, Module $module): RedirectResponse
     {
+        $this->ensureAccess($request, $module);
+
         $module->delete();
 
         return redirect()->route('admin.modules.index')->with('success', 'Module deleted successfully.');
+    }
+
+    private function ensureAccess(Request $request, Module $module): void
+    {
+        abort_unless(
+            $request->user()->isSuperAdmin() || $module->company_id === $request->user()->company_id,
+            403,
+            'You cannot modify a shared default module.'
+        );
     }
 
     private function syncCustomFields(Module $module, array $customFieldIds): void

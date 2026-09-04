@@ -160,6 +160,15 @@
                 <div class="text-secondary small">Invoiced This Month</div>
             </div>
         </div>
+        @can('expense.view')
+            <div class="col-md-3 col-6">
+                <div class="stat-card h-100">
+                    <div class="stat-icon {{ $finance['net_cash_flow_this_month'] >= 0 ? 'bg-teal-subtle text-teal' : 'bg-warning-subtle text-warning' }} mb-2"><i class="bi bi-arrow-left-right"></i></div>
+                    <div class="stat-value" data-count-to="{{ $finance['net_cash_flow_this_month'] }}" data-count-prefix="₹">₹0</div>
+                    <div class="text-secondary small">Net Cash Flow This Month</div>
+                </div>
+            </div>
+        @endcan
     </div>
 
     <div class="row g-3 mb-4">

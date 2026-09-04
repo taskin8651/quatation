@@ -34,13 +34,17 @@ class QuotationTemplateController extends Controller
         return redirect()->route('admin.quotation-templates.index')->with('success', 'Template created successfully.');
     }
 
-    public function edit(QuotationTemplate $quotationTemplate): View
+    public function edit(Request $request, QuotationTemplate $quotationTemplate): View
     {
+        $this->ensureAccess($request, $quotationTemplate);
+
         return view('admin.quotation-templates.edit', ['template' => $quotationTemplate]);
     }
 
     public function update(UpdateQuotationTemplateRequest $request, QuotationTemplate $quotationTemplate): RedirectResponse
     {
+        $this->ensureAccess($request, $quotationTemplate);
+
         $data = $this->prepare($request);
 
         $quotationTemplate->update($data);
@@ -49,11 +53,22 @@ class QuotationTemplateController extends Controller
         return redirect()->route('admin.quotation-templates.index')->with('success', 'Template updated successfully.');
     }
 
-    public function destroy(QuotationTemplate $quotationTemplate): RedirectResponse
+    public function destroy(Request $request, QuotationTemplate $quotationTemplate): RedirectResponse
     {
+        $this->ensureAccess($request, $quotationTemplate);
+
         $quotationTemplate->delete();
 
         return redirect()->route('admin.quotation-templates.index')->with('success', 'Template deleted successfully.');
+    }
+
+    private function ensureAccess(Request $request, QuotationTemplate $quotationTemplate): void
+    {
+        abort_unless(
+            $request->user()->isSuperAdmin() || $quotationTemplate->company_id === $request->user()->company_id,
+            403,
+            'You cannot modify a shared default template.'
+        );
     }
 
     private function prepare(Request $request): array
@@ -76,7 +91,12 @@ class QuotationTemplateController extends Controller
     private function handleDefault(Request $request, QuotationTemplate $template): void
     {
         if ($request->boolean('is_default')) {
-            QuotationTemplate::where('id', '!=', $template->id)->update(['is_default' => false]);
+            // Scoped to the same owner (a company's own templates, or the
+            // shared/system set) so marking one default never flips the
+            // default flag on a template that belongs to another company.
+            QuotationTemplate::where('company_id', $template->company_id)
+                ->where('id', '!=', $template->id)
+                ->update(['is_default' => false]);
         }
     }
 }

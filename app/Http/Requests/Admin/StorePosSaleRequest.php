@@ -40,6 +40,9 @@ class StorePosSaleRequest extends FormRequest
             'payment_method' => ['required', 'in:'.implode(',', Payment::METHODS)],
             'amount_paid' => ['required', 'numeric', 'min:0'],
             'notes' => ['nullable', 'string'],
+
+            'term_ids' => ['nullable', 'array'],
+            'term_ids.*' => [$this->scopedExists('terms_conditions')],
         ];
     }
 }

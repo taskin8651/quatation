@@ -96,6 +96,14 @@
             @endif
         </table>
 
+        @if ($invoice->terms->isNotEmpty())
+            <div class="divider"></div>
+            <div class="bold">Terms &amp; Conditions</div>
+            @foreach ($invoice->terms as $term)
+                <div>- {{ $term->title }}</div>
+            @endforeach
+        @endif
+
         <div class="divider"></div>
 
         <div class="center footer">Thank you for your business!</div>

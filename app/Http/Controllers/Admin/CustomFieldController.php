@@ -43,8 +43,10 @@ class CustomFieldController extends Controller
         return redirect()->route('admin.custom-fields.index')->with('success', 'Custom field created successfully.');
     }
 
-    public function edit(CustomField $customField): View
+    public function edit(Request $request, CustomField $customField): View
     {
+        $this->ensureAccess($request, $customField);
+
         $customField->load('options');
 
         return view('admin.custom-fields.edit', compact('customField'));
@@ -52,6 +54,8 @@ class CustomFieldController extends Controller
 
     public function update(UpdateCustomFieldRequest $request, CustomField $customField): RedirectResponse
     {
+        $this->ensureAccess($request, $customField);
+
         $data = $request->validated();
         $data['is_required'] = $request->boolean('is_required');
         $data['status'] = $request->boolean('status', true);
@@ -63,11 +67,22 @@ class CustomFieldController extends Controller
         return redirect()->route('admin.custom-fields.index')->with('success', 'Custom field updated successfully.');
     }
 
-    public function destroy(CustomField $customField): RedirectResponse
+    public function destroy(Request $request, CustomField $customField): RedirectResponse
     {
+        $this->ensureAccess($request, $customField);
+
         $customField->delete();
 
         return redirect()->route('admin.custom-fields.index')->with('success', 'Custom field deleted successfully.');
+    }
+
+    private function ensureAccess(Request $request, CustomField $customField): void
+    {
+        abort_unless(
+            $request->user()->isSuperAdmin() || $customField->company_id === $request->user()->company_id,
+            403,
+            'You cannot modify a shared default custom field.'
+        );
     }
 
     private function syncOptions(CustomField $customField, array $options): void

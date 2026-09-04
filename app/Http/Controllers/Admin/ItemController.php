@@ -70,8 +70,10 @@ class ItemController extends Controller
         return redirect()->route('admin.items.index')->with('success', 'Item created successfully.');
     }
 
-    public function edit(Item $item): View
+    public function edit(Request $request, Item $item): View
     {
+        $this->ensureAccess($request, $item);
+
         $item->load(['prices', 'customFieldAssignments']);
         $assignedFieldIds = $item->customFieldAssignments()->pluck('custom_field_id')->all();
 
@@ -83,6 +85,8 @@ class ItemController extends Controller
 
     public function update(UpdateItemRequest $request, Item $item): RedirectResponse
     {
+        $this->ensureAccess($request, $item);
+
         $data = $request->validated();
         $data['slug'] = $data['slug'] ?? Str::slug($data['name']);
         $data['status'] = $request->boolean('status', true);
@@ -102,11 +106,22 @@ class ItemController extends Controller
         return redirect()->route('admin.items.index')->with('success', 'Item updated successfully.');
     }
 
-    public function destroy(Item $item): RedirectResponse
+    public function destroy(Request $request, Item $item): RedirectResponse
     {
+        $this->ensureAccess($request, $item);
+
         $item->delete();
 
         return redirect()->route('admin.items.index')->with('success', 'Item deleted successfully.');
+    }
+
+    private function ensureAccess(Request $request, Item $item): void
+    {
+        abort_unless(
+            $request->user()->isSuperAdmin() || $item->company_id === $request->user()->company_id,
+            403,
+            'You cannot modify a shared default item.'
+        );
     }
 
     /**

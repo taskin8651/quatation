@@ -161,6 +161,17 @@
                             <div class="small">{{ $invoice->notes }}</div>
                         </div>
                     @endif
+                    @if ($invoice->terms->isNotEmpty())
+                        <div class="info-box">
+                            <div class="box-title"><span class="dot"></span>Terms &amp; Conditions</div>
+                            @foreach ($invoice->terms as $term)
+                                <div style="margin-bottom:6px;">
+                                    <div class="small" style="font-weight:bold;">{{ $term->title }}</div>
+                                    <div class="small muted">{{ $term->content }}</div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
                 </td>
                 <td style="width:44%; vertical-align:top;">
                     <table class="summary-table">

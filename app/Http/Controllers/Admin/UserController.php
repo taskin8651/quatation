@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 class UserController extends Controller
 {
@@ -51,9 +52,14 @@ class UserController extends Controller
         $role = $data['role'];
         unset($data['role']);
 
-        abort_if($role === 'Super Admin' && ! $request->user()->isSuperAdmin(), 403, 'Only Super Admin can assign the Super Admin role.');
+        abort_if($role === 'Super Admin', 403, 'Super Admin cannot be assigned as a role; use the user:promote-super-admin command.');
 
         $user = User::create($data);
+
+        // Roles are team-scoped by company_id; a Super Admin (whose own team
+        // context is null) can create a user for any company, so the pivot
+        // must be written under the *target* user's company, not the actor's.
+        app(PermissionRegistrar::class)->setPermissionsTeamId($data['company_id']);
         $user->syncRoles([$role]);
 
         return redirect()->route('admin.users.index')->with('success', 'User created successfully.');
@@ -95,9 +101,11 @@ class UserController extends Controller
         $role = $data['role'];
         unset($data['role']);
 
-        abort_if($role === 'Super Admin' && ! $request->user()->isSuperAdmin(), 403, 'Only Super Admin can assign the Super Admin role.');
+        abort_if($role === 'Super Admin', 403, 'Super Admin cannot be assigned as a role; use the user:promote-super-admin command.');
 
         $user->update($data);
+
+        app(PermissionRegistrar::class)->setPermissionsTeamId($data['company_id']);
         $user->syncRoles([$role]);
 
         return redirect()->route('admin.users.index')->with('success', 'User updated successfully.');
@@ -127,6 +135,7 @@ class UserController extends Controller
         return [
             'companies' => $request->user()->isSuperAdmin() ? Company::orderBy('name')->get() : collect(),
             'roles' => Role::query()
+                ->where('name', '!=', 'Super Admin')
                 ->when(! $request->user()->isSuperAdmin(), function ($q) use ($request) {
                     $q->where(fn ($sub) => $sub->whereNull('company_id')->orWhere('company_id', $request->user()->company_id));
                 })

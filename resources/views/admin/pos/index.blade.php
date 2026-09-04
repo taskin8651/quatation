@@ -105,6 +105,28 @@
 
                 <div class="card mb-3">
                     <div class="card-body">
+                        <h6 class="fw-bold mb-3"><i class="bi bi-file-earmark-check me-1 text-primary"></i>Terms &amp; Conditions</h6>
+                        <div class="row">
+                            @forelse ($terms as $term)
+                                <div class="col-md-6">
+                                    <label class="term-check-card mb-2" for="term{{ $term->id }}">
+                                        <input class="form-check-input" type="checkbox" name="term_ids[]" value="{{ $term->id }}" id="term{{ $term->id }}"
+                                            {{ in_array($term->id, old('term_ids', [])) ? 'checked' : '' }}>
+                                        <span>
+                                            <strong>{{ $term->title }}</strong>
+                                            <span class="text-secondary d-block small">{{ $term->type === 'amc' ? 'AMC' : ucfirst($term->type) }}</span>
+                                        </span>
+                                    </label>
+                                </div>
+                            @empty
+                                <p class="text-secondary small mb-0">No terms configured yet.</p>
+                            @endforelse
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-3">
+                    <div class="card-body">
                         <h6 class="fw-bold mb-3"><i class="bi bi-sticky me-1 text-primary"></i>Notes</h6>
                         <textarea name="notes" rows="2" class="form-control" placeholder="Optional notes for this sale">{{ old('notes') }}</textarea>
                     </div>

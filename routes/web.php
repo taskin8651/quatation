@@ -6,6 +6,8 @@ use App\Http\Controllers\Admin\CompanyController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\CustomFieldController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\ExpenseCategoryController;
+use App\Http\Controllers\Admin\ExpenseController;
 use App\Http\Controllers\Admin\FollowUpController;
 use App\Http\Controllers\Admin\InvoiceController;
 use App\Http\Controllers\Admin\InvoicePdfController;
@@ -26,6 +28,7 @@ use App\Http\Controllers\Admin\TaxRateController;
 use App\Http\Controllers\Admin\TermsConditionController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\PublicQuotationController;
 use Illuminate\Support\Facades\Route;
 
@@ -42,6 +45,8 @@ Route::middleware('throttle:60,1')->prefix('quotation')->as('public.quotations.'
 Route::middleware('guest')->group(function () {
     Route::get('login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('login', [AuthController::class, 'login'])->name('login.attempt');
+    Route::get('register', [RegisterController::class, 'showRegister'])->name('register');
+    Route::post('register', [RegisterController::class, 'register'])->middleware('throttle:5,1')->name('register.attempt');
     Route::get('forgot-password', [AuthController::class, 'showForgotPassword'])->name('password.request');
     Route::post('forgot-password', [AuthController::class, 'sendResetLink'])->name('password.email');
     Route::get('reset-password/{token}', [AuthController::class, 'showResetPassword'])->name('password.reset');
@@ -50,7 +55,7 @@ Route::middleware('guest')->group(function () {
 
 Route::post('logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
-Route::middleware(['auth'])->prefix('admin')->as('admin.')->group(function () {
+Route::middleware(['auth', 'permissions.team'])->prefix('admin')->as('admin.')->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
 
     // Point of Sale
@@ -216,4 +221,23 @@ Route::middleware(['auth'])->prefix('admin')->as('admin.')->group(function () {
     Route::get('receipts', [ReceiptController::class, 'index'])->middleware('permission:receipt.view')->name('receipts.index');
     Route::get('receipts/{receipt}', [ReceiptController::class, 'show'])->middleware('permission:receipt.view')->name('receipts.show');
     Route::get('receipts/{receipt}/pdf', [ReceiptController::class, 'pdf'])->middleware('permission:receipt.view')->name('receipts.pdf');
+
+    // Expenses
+    Route::get('expenses', [ExpenseController::class, 'index'])->middleware('permission:expense.view')->name('expenses.index');
+    Route::get('expenses/create', [ExpenseController::class, 'create'])->middleware('permission:expense.create')->name('expenses.create');
+    Route::post('expenses', [ExpenseController::class, 'store'])->middleware('permission:expense.create')->name('expenses.store');
+    Route::get('expenses/{expense}/edit', [ExpenseController::class, 'edit'])->middleware('permission:expense.edit')->name('expenses.edit');
+    Route::put('expenses/{expense}', [ExpenseController::class, 'update'])->middleware('permission:expense.edit')->name('expenses.update');
+    Route::delete('expenses/{expense}', [ExpenseController::class, 'destroy'])->middleware('permission:expense.delete')->name('expenses.destroy');
+
+    // Expense categories
+    Route::get('expense-categories', [ExpenseCategoryController::class, 'index'])->middleware('permission:expense.view')->name('expense-categories.index');
+    Route::get('expense-categories/create', [ExpenseCategoryController::class, 'create'])->middleware('permission:expense.create')->name('expense-categories.create');
+    Route::post('expense-categories', [ExpenseCategoryController::class, 'store'])->middleware('permission:expense.create')->name('expense-categories.store');
+    Route::get('expense-categories/{expenseCategory}/edit', [ExpenseCategoryController::class, 'edit'])->middleware('permission:expense.edit')->name('expense-categories.edit');
+    Route::put('expense-categories/{expenseCategory}', [ExpenseCategoryController::class, 'update'])->middleware('permission:expense.edit')->name('expense-categories.update');
+    Route::delete('expense-categories/{expenseCategory}', [ExpenseCategoryController::class, 'destroy'])->middleware('permission:expense.delete')->name('expense-categories.destroy');
+
+    // Reports
+    Route::get('reports/cash-flow', [ReportController::class, 'cashFlow'])->middleware('permission:report.view')->name('reports.cash-flow');
 });

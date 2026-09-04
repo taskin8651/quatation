@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
+use App\Models\Expense;
+use App\Models\Payment;
 use App\Models\Quotation;
 use App\Models\QuotationItem;
 use App\Models\TaxRate;
@@ -146,5 +148,45 @@ class ReportController extends Controller
         $totalTaxable = $rows->sum('taxable_amount');
 
         return view('admin.reports.tax', compact('rows', 'totalTaxCollected', 'totalTaxable'));
+    }
+
+    public function cashFlow(Request $request): View
+    {
+        $payments = Payment::query()
+            ->when($request->filled('date_from'), fn ($q) => $q->whereDate('payment_date', '>=', $request->date('date_from')))
+            ->when($request->filled('date_to'), fn ($q) => $q->whereDate('payment_date', '<=', $request->date('date_to')));
+
+        $expenses = Expense::query()
+            ->when($request->filled('date_from'), fn ($q) => $q->whereDate('expense_date', '>=', $request->date('date_from')))
+            ->when($request->filled('date_to'), fn ($q) => $q->whereDate('expense_date', '<=', $request->date('date_to')));
+
+        $totalIn = (clone $payments)->sum('amount');
+        $totalOut = (clone $expenses)->sum('amount');
+
+        $summary = [
+            'total_in' => $totalIn,
+            'total_out' => $totalOut,
+            'net' => $totalIn - $totalOut,
+        ];
+
+        $monthlyIn = (clone $payments)
+            ->selectRaw("DATE_FORMAT(payment_date, '%Y-%m') as month, sum(amount) as total")
+            ->groupBy('month')
+            ->pluck('total', 'month');
+
+        $monthlyOut = (clone $expenses)
+            ->selectRaw("DATE_FORMAT(expense_date, '%Y-%m') as month, sum(amount) as total")
+            ->groupBy('month')
+            ->pluck('total', 'month');
+
+        $months = $monthlyIn->keys()->merge($monthlyOut->keys())->unique()->sort()->values();
+
+        $monthly = $months->map(fn ($month) => (object) [
+            'month' => $month,
+            'total_in' => (float) ($monthlyIn[$month] ?? 0),
+            'total_out' => (float) ($monthlyOut[$month] ?? 0),
+        ]);
+
+        return view('admin.reports.cash-flow', compact('summary', 'monthly'));
     }
 }

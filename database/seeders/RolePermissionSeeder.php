@@ -12,7 +12,7 @@ class RolePermissionSeeder extends Seeder
     private const MODULES = [
         'company', 'customer', 'category', 'module', 'item', 'customfield',
         'taxrate', 'quotationtemplate', 'termscondition', 'quotation', 'pos',
-        'followup', 'salesorder', 'invoice', 'payment', 'receipt',
+        'followup', 'salesorder', 'invoice', 'payment', 'receipt', 'expense',
         'user', 'role', 'activity-log', 'report', 'settings',
     ];
 
@@ -58,6 +58,7 @@ class RolePermissionSeeder extends Seeder
             'followup' => ['view', 'create', 'edit'],
             'salesorder' => ['view', 'create', 'edit'],
             'invoice' => ['view', 'create', 'edit'],
+            'expense' => ['view', 'create', 'edit'],
             'report' => ['view'],
         ]));
 
@@ -83,6 +84,7 @@ class RolePermissionSeeder extends Seeder
             'invoice' => ['view', 'create', 'edit'],
             'payment' => ['view', 'create'],
             'receipt' => ['view'],
+            'expense' => ['view', 'create', 'edit', 'delete'],
             'report' => ['view'],
         ]));
 
@@ -99,6 +101,7 @@ class RolePermissionSeeder extends Seeder
             'invoice' => ['view'],
             'payment' => ['view'],
             'receipt' => ['view'],
+            'expense' => ['view'],
             'report' => ['view'],
         ]));
     }

@@ -29,7 +29,7 @@
             @endcan
         @endcanany
 
-        @canany(['category.view', 'module.view', 'item.view', 'customfield.view', 'taxrate.view'])
+        @canany(['category.view', 'module.view', 'item.view', 'customfield.view', 'taxrate.view', 'expense.view'])
             <div class="sidebar-section-title">Catalog</div>
             @can('category.view')
                 <a href="{{ route('admin.categories.index') }}" class="sidebar-link {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}">
@@ -56,6 +56,11 @@
                     <i class="bi bi-percent"></i><span>Tax Rates</span>
                 </a>
             @endcan
+            @can('expense.view')
+                <a href="{{ route('admin.expense-categories.index') }}" class="sidebar-link {{ request()->routeIs('admin.expense-categories.*') ? 'active' : '' }}">
+                    <i class="bi bi-tags"></i><span>Expense Categories</span>
+                </a>
+            @endcan
         @endcanany
 
         @can('quotation.view')
@@ -80,7 +85,7 @@
             @endcan
         @endcan
 
-        @canany(['followup.view', 'salesorder.view', 'invoice.view', 'payment.view', 'receipt.view'])
+        @canany(['followup.view', 'salesorder.view', 'invoice.view', 'payment.view', 'receipt.view', 'expense.view'])
             <div class="sidebar-section-title">Business Operations</div>
             @can('followup.view')
                 <a href="{{ route('admin.follow-ups.index') }}" class="sidebar-link {{ request()->routeIs('admin.follow-ups.*') ? 'active' : '' }}">
@@ -107,6 +112,11 @@
                     <i class="bi bi-receipt-cutoff"></i><span>Receipts</span>
                 </a>
             @endcan
+            @can('expense.view')
+                <a href="{{ route('admin.expenses.index') }}" class="sidebar-link {{ request()->routeIs('admin.expenses.*') ? 'active' : '' }}">
+                    <i class="bi bi-wallet2"></i><span>Expenses</span>
+                </a>
+            @endcan
         @endcanany
 
         @can('report.view')
@@ -125,6 +135,9 @@
             </a>
             <a href="{{ route('admin.reports.services') }}" class="sidebar-link {{ request()->routeIs('admin.reports.services') ? 'active' : '' }}">
                 <i class="bi bi-box-seam"></i><span>Service Reports</span>
+            </a>
+            <a href="{{ route('admin.reports.cash-flow') }}" class="sidebar-link {{ request()->routeIs('admin.reports.cash-flow') ? 'active' : '' }}">
+                <i class="bi bi-arrow-left-right"></i><span>Cash Flow</span>
             </a>
         @endcan
 
