@@ -29,13 +29,15 @@ use App\Http\Controllers\Admin\TermsConditionController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\LandingPageController;
 use App\Http\Controllers\PublicQuotationController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => redirect()->route('login'));
+Route::get('/', LandingPageController::class)->name('home');
+Route::get('/sample-quotation/pdf', [LandingPageController::class, 'samplePdf'])->name('home.sample-pdf');
 
-// Public, token-secured customer-facing quotation view (no auth) — rate limited.
-Route::middleware('throttle:60,1')->prefix('quotation')->as('public.quotations.')->group(function () {
+// Customer quotation links require sign-in and are rate limited.
+Route::middleware(['auth', 'throttle:60,1'])->prefix('quotation')->as('public.quotations.')->group(function () {
     Route::get('view/{token}', [PublicQuotationController::class, 'show'])->name('show');
     Route::post('view/{token}/accept', [PublicQuotationController::class, 'accept'])->name('accept');
     Route::post('view/{token}/reject', [PublicQuotationController::class, 'reject'])->name('reject');

@@ -81,6 +81,6 @@ class PublicQuotationController extends Controller
 
     private function findOrFail(string $token): Quotation
     {
-        return Quotation::withoutGlobalScopes()->where('secure_token', $token)->firstOrFail();
+        return Quotation::where('secure_token', $token)->firstOrFail();
     }
 }
