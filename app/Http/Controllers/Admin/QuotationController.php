@@ -118,7 +118,7 @@ class QuotationController extends Controller
             return redirect()->route('admin.quotations.show', $quotation)->with('error', 'Only draft quotations can be edited.');
         }
 
-        $quotation->load(['items.options', 'terms']);
+        $quotation->load(['items.item', 'items.options', 'terms']);
 
         return view('admin.quotations.builder', array_merge($this->builderData(), ['quotation' => $quotation]));
     }

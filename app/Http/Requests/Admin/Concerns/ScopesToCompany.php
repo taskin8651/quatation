@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Admin\Concerns;
 
+use App\Models\Item;
+use Closure;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Exists;
 use Illuminate\Validation\Rules\Unique;
@@ -17,7 +19,7 @@ trait ScopesToCompany
     /**
      * Allows the user's own rows plus shared/system rows (company_id NULL) —
      * mirrors CompanyOrSharedScope so a shared tax rate, terms & conditions
-     * entry, quotation template, item, category, module, or custom field
+     * entry, quotation template, category, module, or custom field
      * (all BelongsToCompanyWithDefaults models) can still be referenced by ID
      * from a form even though it isn't owned by this company. Tables that
      * never have a NULL company_id (e.g. customers) are unaffected — the
@@ -30,6 +32,15 @@ trait ScopesToCompany
                 $query->where(fn ($q) => $q->where('company_id', auth()->user()?->company_id)->orWhereNull('company_id'));
             }
         });
+    }
+
+    protected function catalogItemExists(): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail): void {
+            if (! Item::whereKey($value)->exists()) {
+                $fail('validation.exists')->translate();
+            }
+        };
     }
 
     protected function scopedUnique(string $table, string $column, ?int $ignoreId = null): Unique

@@ -20,6 +20,12 @@ class CompanyScope implements Scope
             return;
         }
 
+        if ($user->company_id === null) {
+            $builder->whereRaw('1 = 0');
+
+            return;
+        }
+
         $builder->where($model->getTable().'.company_id', $user->company_id);
     }
 }

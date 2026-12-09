@@ -180,7 +180,7 @@
             'calculateUrl' => route('admin.quotations.calculate'),
             'itemDetailsUrl' => route('admin.items.details', ['item' => '__ID__']),
             'existingItems' => isset($quotation) ? $quotation->items->map(fn($item) => [
-                'item_id' => $item->item_id,
+                'item_id' => $item->item?->id,
                 'category_id' => $item->item?->category_id,
                 'name' => $item->name,
                 'description' => $item->description,

@@ -23,7 +23,7 @@ class StorePosSaleRequest extends FormRequest
             'customer_phone' => ['nullable', 'string', 'max:20'],
 
             'items' => ['required', 'array', 'min:1'],
-            'items.*.item_id' => ['nullable', $this->scopedExists('items')],
+            'items.*.item_id' => ['bail', 'nullable', 'integer', $this->catalogItemExists()],
             'items.*.name' => ['required', 'string', 'max:255'],
             'items.*.description' => ['nullable', 'string'],
             'items.*.quantity' => ['required', 'numeric', 'min:0.01'],
