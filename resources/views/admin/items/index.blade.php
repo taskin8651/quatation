@@ -71,7 +71,7 @@
                                         </div>
                                     </td>
                                     <td>
-                                        {{ $item->category->name }}
+                                        {{ $item->category?->name ?? 'Category unavailable' }}
                                         @if ($item->module)<div class="text-secondary small">{{ $item->module->name }}</div>@endif
                                     </td>
                                     <td><span class="badge bg-{{ $typeColor }}-subtle text-{{ $typeColor }} text-capitalize">{{ $item->item_type }}</span></td>
