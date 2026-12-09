@@ -46,7 +46,7 @@
                                     <td class="ps-4">
                                         <div class="d-flex align-items-center gap-2">
                                             @if ($company->logo)
-                                                <img src="{{ asset('storage/'.$company->logo) }}" class="rounded-3" style="width:36px;height:36px;object-fit:cover;">
+                                                <img src="{{ route('admin.assets.company', [$company, 'logo']) }}" class="rounded-3" style="width:36px;height:36px;object-fit:cover;">
                                             @else
                                                 <span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-primary-subtle text-primary" style="width:36px;height:36px;"><i class="bi bi-building"></i></span>
                                             @endif

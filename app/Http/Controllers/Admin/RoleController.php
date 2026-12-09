@@ -18,9 +18,13 @@ class RoleController extends Controller
 
     public function index(Request $request): View
     {
-        $roles = Role::withCount('users')
-            ->when(! $request->user()->isSuperAdmin(), function ($q) use ($request) {
-                $q->where(fn ($sub) => $sub->whereNull('company_id')->orWhere('company_id', $request->user()->company_id));
+        $user = $request->user();
+        $roles = Role::withCount(['users' => fn ($query) => $query->when(! $user->isSuperAdmin(), fn ($users) => $users
+            ->visibleToCompany()->where('model_has_roles.company_id', $user->company_id))])
+            ->when(! $user->isSuperAdmin(), function ($query) use ($user) {
+                $query->where(fn ($roles) => $roles->where('company_id', $user->company_id)
+                    ->orWhere(fn ($defaults) => $defaults->whereNull('company_id')->whereHas('users', fn ($users) => $users
+                        ->visibleToCompany()->where('model_has_roles.company_id', $user->company_id))));
             })
             ->orderBy('name')
             ->paginate(15);

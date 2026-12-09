@@ -47,6 +47,7 @@ class ModuleController extends Controller
         $data['slug'] = $data['slug'] ?? Str::slug($data['name']);
         $data['status'] = $request->boolean('status', true);
         $data['created_by'] = $request->user()->id;
+        $data['company_id'] = Category::findOrFail($data['category_id'])->company_id;
 
         $module = Module::create($data);
         $this->syncCustomFields($module, $request->input('custom_field_ids', []));

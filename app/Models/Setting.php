@@ -22,15 +22,11 @@ class Setting extends Model
     }
 
     /**
-     * Resolve a setting, preferring a company-specific value and falling back
-     * to the global (company_id null) value, then the given default.
+     * Resolve the setting for the specified company or return the given default.
      */
     public static function get(string $key, mixed $default = null, ?int $companyId = null): mixed
     {
-        $query = static::where('key', $key);
-
-        $setting = (clone $query)->where('company_id', $companyId)->first()
-            ?? $query->whereNull('company_id')->first();
+        $setting = static::where('key', $key)->where('company_id', $companyId)->first();
 
         return $setting?->value ?? $default;
     }

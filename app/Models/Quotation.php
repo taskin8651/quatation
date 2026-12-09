@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToCompany;
 use App\Models\Concerns\LogsActivity;
+use App\Models\Scopes\CompanyScope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -68,7 +69,10 @@ class Quotation extends Model
 
     public function template(): BelongsTo
     {
-        return $this->belongsTo(QuotationTemplate::class, 'quotation_template_id');
+        return $this->belongsTo(QuotationTemplate::class, 'quotation_template_id')
+            ->withoutGlobalScope(CompanyScope::class)
+            ->where(fn ($query) => $query->whereNull('quotation_templates.company_id')
+                ->orWhereIn('quotation_templates.company_id', static::query()->select('company_id')));
     }
 
     public function items(): HasMany
@@ -94,18 +98,19 @@ class Quotation extends Model
     public function terms(): BelongsToMany
     {
         return $this->belongsToMany(TermsCondition::class, 'quotation_terms')
+            ->forSavedDocument('quotations', 'quotation_terms', 'quotation_id')
             ->withPivot('sort_order')
             ->orderByPivot('sort_order');
     }
 
     public function creator(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'created_by');
+        return $this->belongsTo(User::class, 'created_by')->visibleToCompany();
     }
 
     public function updater(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'updated_by');
+        return $this->belongsTo(User::class, 'updated_by')->visibleToCompany();
     }
 
     public function isEditable(): bool

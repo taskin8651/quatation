@@ -135,7 +135,8 @@ class ReportController extends Controller
     {
         $rows = QuotationItem::query()
             ->join('quotations', 'quotations.id', '=', 'quotation_items.quotation_id')
-            ->leftJoin('tax_rates', 'tax_rates.id', '=', 'quotation_items.tax_rate_id')
+            ->leftJoin('tax_rates', fn ($join) => $join->on('tax_rates.id', '=', 'quotation_items.tax_rate_id')
+                ->on('tax_rates.company_id', '=', 'quotations.company_id'))
             ->when(! $request->user()->isSuperAdmin(), fn ($q) => $q->where('quotations.company_id', $request->user()->company_id))
             ->when($request->filled('date_from'), fn ($q) => $q->whereDate('quotations.quotation_date', '>=', $request->date('date_from')))
             ->when($request->filled('date_to'), fn ($q) => $q->whereDate('quotations.quotation_date', '<=', $request->date('date_to')))

@@ -35,7 +35,7 @@
                     <input type="file" name="image" class="form-control @error('image') is-invalid @enderror" accept="image/*">
                     @error('image')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     @if (!empty($category->image))
-                        <img src="{{ asset('storage/'.$category->image) }}" class="mt-2 rounded-3" style="height:60px;">
+                        <img src="{{ route('admin.assets.category', $category) }}" class="mt-2 rounded-3" style="height:60px;">
                     @endif
                 </div>
             </div>

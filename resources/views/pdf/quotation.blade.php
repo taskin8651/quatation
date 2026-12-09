@@ -63,7 +63,7 @@
                 <tr>
                     <td style="width:55%;">
                         @if ($quotation->company->logo)
-                            <img src="{{ public_path('storage/'.$quotation->company->logo) }}" style="height:42px;"><br>
+                            <img src="{{ Storage::disk('local')->path($quotation->company->logo) }}" style="height:42px;"><br>
                         @else
                             <div class="company-name">{{ $quotation->company->name }}</div>
                         @endif
@@ -199,7 +199,7 @@
 
                     @if (($quotation->template->config['show_signature'] ?? true) && $quotation->company->signature)
                         <div class="signature-box" style="margin-top:20px;">
-                            <img src="{{ public_path('storage/'.$quotation->company->signature) }}" class="signature-img"><br>
+                            <img src="{{ Storage::disk('local')->path($quotation->company->signature) }}" class="signature-img"><br>
                             <div class="small muted">{{ $quotation->company->authorized_person }}</div>
                             <div class="small muted">{{ $quotation->company->designation }}</div>
                         </div>

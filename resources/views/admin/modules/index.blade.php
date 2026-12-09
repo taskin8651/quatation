@@ -55,7 +55,7 @@
                                             <span class="fw-semibold">{{ $module->name }}</span>
                                         </div>
                                     </td>
-                                    <td>{{ $module->category->name }}</td>
+                                    <td>{{ $module->category?->name ?? 'Category unavailable' }}</td>
                                     <td>{{ $module->items_count }}</td>
                                     <td><x-status-badge :status="$module->status ? 'active' : 'inactive'" /></td>
                                     <td class="text-end pe-4">

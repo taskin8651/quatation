@@ -64,14 +64,14 @@ class QuotationController extends Controller
     public function store(StoreQuotationRequest $request): RedirectResponse
     {
         $quotation = DB::transaction(function () use ($request) {
-            $company = $request->user()->company
-                ?? \App\Models\Company::query()->orderBy('id')->firstOrFail();
+            $customer = Customer::findOrFail($request->integer('customer_id'));
+            $company = $customer->company;
 
             $calculated = $this->calculationService->recalculate($request->input('items'), $request->only(['discount_type', 'discount_value', 'shipping']));
 
             $quotation = Quotation::create([
                 'company_id' => $company->id,
-                'customer_id' => $request->integer('customer_id'),
+                'customer_id' => $customer->id,
                 'quotation_template_id' => $request->input('quotation_template_id'),
                 'quotation_number' => $this->numberService->generate($company),
                 'quotation_date' => $request->date('quotation_date'),
@@ -118,7 +118,7 @@ class QuotationController extends Controller
             return redirect()->route('admin.quotations.show', $quotation)->with('error', 'Only draft quotations can be edited.');
         }
 
-        $quotation->load(['items.item', 'items.options', 'terms']);
+        $quotation->load(['items.item', 'items.options', 'terms', 'template']);
 
         return view('admin.quotations.builder', array_merge($this->builderData(), ['quotation' => $quotation]));
     }
@@ -132,9 +132,14 @@ class QuotationController extends Controller
         DB::transaction(function () use ($request, $quotation) {
             $calculated = $this->calculationService->recalculate($request->input('items'), $request->only(['discount_type', 'discount_value', 'shipping']));
 
+            $templateId = $request->input('quotation_template_id');
+            if ($templateId === null && $quotation->template?->company_id === null) {
+                $templateId = $quotation->template?->id;
+            }
+
             $quotation->update([
                 'customer_id' => $request->integer('customer_id'),
-                'quotation_template_id' => $request->input('quotation_template_id'),
+                'quotation_template_id' => $templateId,
                 'quotation_date' => $request->date('quotation_date'),
                 'valid_until' => $request->date('valid_until'),
                 'subject' => $request->input('subject'),
@@ -146,7 +151,8 @@ class QuotationController extends Controller
 
             $quotation->items()->delete();
             $this->syncItems($quotation, $calculated['items'], $request->input('items'));
-            $this->syncTerms($quotation, $request->input('term_ids', []));
+            $legacyTermIds = $quotation->terms()->whereNull('terms_conditions.company_id')->pluck('terms_conditions.id')->all();
+            $this->syncTerms($quotation, array_unique([...$request->input('term_ids', []), ...$legacyTermIds]));
         });
 
         return redirect()->route('admin.quotations.show', $quotation)->with('success', 'Quotation updated successfully.');

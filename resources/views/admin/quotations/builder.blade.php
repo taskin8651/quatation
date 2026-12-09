@@ -47,7 +47,7 @@
                             <div class="col-md-6 mb-3">
                                 <label class="form-label fw-semibold">Template</label>
                                 <select name="quotation_template_id" class="form-select">
-                                    <option value="">Default</option>
+                                    <option value="">{{ isset($quotation) && $quotation->template && $quotation->template->company_id === null ? 'Keep saved template' : 'Default' }}</option>
                                     @foreach ($templates as $template)
                                         <option value="{{ $template->id }}" {{ old('quotation_template_id', $quotation->quotation_template_id ?? '') == $template->id ? 'selected' : '' }}>{{ $template->name }}</option>
                                     @endforeach

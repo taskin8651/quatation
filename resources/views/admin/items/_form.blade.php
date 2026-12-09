@@ -75,7 +75,7 @@
                     <label class="form-label fw-semibold">Image</label>
                     <input type="file" name="image" class="form-control" accept="image/*">
                     @if (!empty($item->image))
-                        <img src="{{ asset('storage/'.$item->image) }}" class="mt-2 rounded-3" style="height:60px;">
+                        <img src="{{ route('admin.assets.item', $item) }}" class="mt-2 rounded-3" style="height:60px;">
                     @endif
                 </div>
             </div>

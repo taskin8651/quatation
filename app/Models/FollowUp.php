@@ -43,7 +43,7 @@ class FollowUp extends Model
 
     public function assignee(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'assigned_to');
+        return $this->belongsTo(User::class, 'assigned_to')->visibleToCompany();
     }
 
     public function creator(): BelongsTo

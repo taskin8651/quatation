@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreExpenseRequest;
 use App\Http\Requests\Admin\UpdateExpenseRequest;
+use App\Models\Company;
 use App\Models\Expense;
 use App\Models\ExpenseCategory;
 use Illuminate\Http\RedirectResponse;
@@ -42,6 +43,9 @@ class ExpenseController extends Controller
     {
         $data = $request->validated();
         $data['created_by'] = $request->user()->id;
+        $data['company_id'] = $request->user()->company_id
+            ?? ExpenseCategory::find($data['expense_category_id'] ?? null)?->company_id
+            ?? Company::orderBy('id')->firstOrFail()->id;
 
         Expense::create($data);
 

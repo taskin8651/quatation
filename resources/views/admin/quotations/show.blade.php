@@ -160,7 +160,7 @@
             <div class="row mb-5">
                 <div class="col-6">
                     @if ($quotation->company->logo)
-                        <img src="{{ asset('storage/'.$quotation->company->logo) }}" style="height:48px;" class="mb-2">
+                        <img src="{{ route('admin.assets.company', [$quotation->company, 'logo']) }}" style="height:48px;" class="mb-2">
                     @else
                         <h4 class="fw-bold">{{ $quotation->company->name }}</h4>
                     @endif
@@ -281,7 +281,7 @@
 
                     @if ($quotation->company->signature)
                         <div class="text-end mt-4">
-                            <img src="{{ asset('storage/'.$quotation->company->signature) }}" style="height:50px;">
+                            <img src="{{ route('admin.assets.company', [$quotation->company, 'signature']) }}" style="height:50px;">
                             <div class="small text-secondary mt-1">{{ $quotation->company->authorized_person }}</div>
                             <div class="small text-secondary">{{ $quotation->company->designation }}</div>
                         </div>

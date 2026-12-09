@@ -10,8 +10,7 @@ class CompanyMailer
 {
     /**
      * Read the company's configured SMTP settings, if any, with the stored
-     * password decrypted. Returns null when no host has been configured
-     * (falls back to the global company_id=null row, then null).
+     * password decrypted. Returns null when no host has been configured.
      */
     public static function resolveSettings(?Company $company): ?array
     {
@@ -35,7 +34,7 @@ class CompanyMailer
     /**
      * Build a runtime "company_smtp" mailer from the company's settings and
      * return its name, or fall back to the system default mailer when the
-     * company (and the global fallback) have no SMTP configured.
+     * company has no SMTP configured.
      */
     public static function mailerFor(?Company $company): string
     {

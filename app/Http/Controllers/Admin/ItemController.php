@@ -57,10 +57,11 @@ class ItemController extends Controller
         $data['slug'] = $data['slug'] ?? Str::slug($data['name']);
         $data['status'] = $request->boolean('status', true);
         $data['created_by'] = $request->user()->id;
+        $data['company_id'] = Category::findOrFail($data['category_id'])->company_id;
         unset($data['custom_field_ids'], $data['tiers']);
 
         if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image')->store('products/images', 'public');
+            $data['image'] = $request->file('image')->store('products/images', 'local');
         }
 
         $item = Item::create($data);
@@ -94,9 +95,9 @@ class ItemController extends Controller
 
         if ($request->hasFile('image')) {
             if ($item->image) {
-                Storage::disk('public')->delete($item->image);
+                Storage::disk('local')->delete($item->image);
             }
-            $data['image'] = $request->file('image')->store('products/images', 'public');
+            $data['image'] = $request->file('image')->store('products/images', 'local');
         }
 
         $item->update($data);

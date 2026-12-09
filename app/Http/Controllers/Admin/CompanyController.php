@@ -177,9 +177,9 @@ class CompanyController extends Controller
         foreach (['logo' => 'companies/logos', 'favicon' => 'companies/logos', 'signature' => 'companies/signatures'] as $field => $path) {
             if ($request->hasFile($field)) {
                 if ($company?->{$field}) {
-                    Storage::disk('public')->delete($company->{$field});
+                    Storage::disk('local')->delete($company->{$field});
                 }
-                $data[$field] = $request->file($field)->store($path, 'public');
+                $data[$field] = $request->file($field)->store($path, 'local');
             } else {
                 unset($data[$field]);
             }

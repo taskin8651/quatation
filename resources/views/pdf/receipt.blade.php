@@ -24,7 +24,7 @@
             <tr>
                 <td style="width:60%;">
                     @if ($receipt->company->logo)
-                        <img src="{{ public_path('storage/'.$receipt->company->logo) }}" style="height:42px;"><br>
+                        <img src="{{ Storage::disk('local')->path($receipt->company->logo) }}" style="height:42px;"><br>
                     @else
                         <div style="font-size:18px;font-weight:bold;color:#4f46e5;">{{ $receipt->company->name }}</div>
                     @endif
@@ -58,7 +58,7 @@
 
         @if ($receipt->company->signature)
             <div style="text-align:right;margin-top:30px;">
-                <img src="{{ public_path('storage/'.$receipt->company->signature) }}" class="signature-img"><br>
+                <img src="{{ Storage::disk('local')->path($receipt->company->signature) }}" class="signature-img"><br>
                 <div class="muted" style="font-size:10px;">{{ $receipt->company->authorized_person }}</div>
             </div>
         @endif

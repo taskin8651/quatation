@@ -18,7 +18,7 @@ class CalculateQuotationRequest extends FormRequest
     {
         return [
             'items' => ['nullable', 'array'],
-            'items.*.item_id' => ['bail', 'nullable', 'integer', $this->catalogItemExists()],
+            'items.*.item_id' => ['bail', 'nullable', 'integer', $this->scopedExists('items')],
             'items.*.name' => ['nullable', 'string', 'max:255'],
             'items.*.quantity' => ['required', 'numeric', 'min:0'],
             'items.*.unit_price' => ['required', 'numeric', 'min:0'],

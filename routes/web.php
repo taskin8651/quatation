@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\CompanyAssetController;
 use App\Http\Controllers\Admin\CompanyController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\CustomFieldController;
@@ -59,6 +60,11 @@ Route::post('logout', [AuthController::class, 'logout'])->middleware('auth')->na
 
 Route::middleware(['auth', 'permissions.team'])->prefix('admin')->as('admin.')->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
+
+    Route::get('assets/companies/{company}/{asset}', [CompanyAssetController::class, 'company'])
+        ->whereIn('asset', ['logo', 'signature', 'favicon'])->name('assets.company');
+    Route::get('assets/categories/{category}', [CompanyAssetController::class, 'category'])->name('assets.category');
+    Route::get('assets/items/{item}', [CompanyAssetController::class, 'item'])->name('assets.item');
 
     // Point of Sale
     Route::get('pos', [PosController::class, 'index'])->middleware('permission:pos.create')->name('pos.index');

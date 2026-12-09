@@ -45,7 +45,7 @@ class CategoryController extends Controller
         $data['created_by'] = $request->user()->id;
 
         if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image')->store('products/images', 'public');
+            $data['image'] = $request->file('image')->store('products/images', 'local');
         }
 
         $category = Category::create($data);
@@ -74,9 +74,9 @@ class CategoryController extends Controller
 
         if ($request->hasFile('image')) {
             if ($category->image) {
-                Storage::disk('public')->delete($category->image);
+                Storage::disk('local')->delete($category->image);
             }
-            $data['image'] = $request->file('image')->store('products/images', 'public');
+            $data['image'] = $request->file('image')->store('products/images', 'local');
         }
 
         $category->update($data);

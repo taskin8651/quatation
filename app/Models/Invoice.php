@@ -71,13 +71,14 @@ class Invoice extends Model
     public function terms(): BelongsToMany
     {
         return $this->belongsToMany(TermsCondition::class, 'invoice_terms')
+            ->forSavedDocument('invoices', 'invoice_terms', 'invoice_id')
             ->withPivot('sort_order')
             ->orderByPivot('sort_order');
     }
 
     public function creator(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'created_by');
+        return $this->belongsTo(User::class, 'created_by')->visibleToCompany();
     }
 
     public function balanceDue(): float

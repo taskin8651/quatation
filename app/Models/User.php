@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\LogsActivity;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -49,5 +50,14 @@ class User extends Authenticatable
     public function isSuperAdmin(): bool
     {
         return (bool) $this->is_super_admin;
+    }
+
+    public function scopeVisibleToCompany(Builder $query): void
+    {
+        $user = auth()->user();
+
+        if ($user && ! $user->isSuperAdmin()) {
+            $query->whereNotNull('users.company_id')->where('users.company_id', $user->company_id);
+        }
     }
 }

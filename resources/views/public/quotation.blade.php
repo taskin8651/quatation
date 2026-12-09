@@ -75,7 +75,7 @@
                     <span class="quick-action-chip" style="cursor:default;"><i class="bi bi-shield-lock"></i>Secure link</span>
                 </div>
                 @if ($quotation->company->logo)
-                    <img src="{{ asset('storage/'.$quotation->company->logo) }}" class="public-quote-brand mb-2">
+                    <img src="{{ route('admin.assets.company', [$quotation->company, 'logo']) }}" class="public-quote-brand mb-2">
                 @else
                     <h3 class="fw-bold mb-1">{{ $quotation->company->name }}</h3>
                 @endif
@@ -132,7 +132,7 @@
             <div class="row mb-5">
                 <div class="col-md-6 mb-4 mb-md-0">
                     @if ($quotation->company->logo)
-                        <img src="{{ asset('storage/'.$quotation->company->logo) }}" class="quote-doc-logo mb-2">
+                        <img src="{{ route('admin.assets.company', [$quotation->company, 'logo']) }}" class="quote-doc-logo mb-2">
                     @else
                         <h4 class="fw-bold">{{ $quotation->company->name }}</h4>
                     @endif
@@ -246,7 +246,7 @@
 
                     @if ($quotation->company->signature)
                         <div class="text-end mt-4">
-                            <img src="{{ asset('storage/'.$quotation->company->signature) }}" style="height:50px;">
+                            <img src="{{ route('admin.assets.company', [$quotation->company, 'signature']) }}" style="height:50px;">
                             <div class="small text-secondary mt-1">{{ $quotation->company->authorized_person }}</div>
                             <div class="small text-secondary">{{ $quotation->company->designation }}</div>
                         </div>

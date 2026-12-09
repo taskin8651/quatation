@@ -62,7 +62,8 @@ class DashboardController extends Controller
             ->get();
 
         $topCustomers = Quotation::query()
-            ->join('customers', 'customers.id', '=', 'quotations.customer_id')
+            ->join('customers', fn ($join) => $join->on('customers.id', '=', 'quotations.customer_id')
+                ->on('customers.company_id', '=', 'quotations.company_id'))
             ->selectRaw('customers.id, customers.name, count(*) as quotation_count, sum(quotations.grand_total) as total_value')
             ->groupBy('customers.id', 'customers.name')
             ->orderByDesc('total_value')

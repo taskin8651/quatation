@@ -203,7 +203,7 @@
                     <label class="form-label fw-semibold">Logo</label>
                     <input type="file" name="logo" class="form-control" accept="image/*">
                     @if (!empty($company->logo))
-                        <img src="{{ asset('storage/'.$company->logo) }}" class="mt-2 rounded-3 border" style="height:60px;">
+                        <img src="{{ route('admin.assets.company', [$company, 'logo']) }}" class="mt-2 rounded-3 border" style="height:60px;">
                     @endif
                 </div>
                 <div class="mb-3">
@@ -214,7 +214,7 @@
                     <label class="form-label fw-semibold">Signature</label>
                     <input type="file" name="signature" class="form-control" accept="image/*">
                     @if (!empty($company->signature))
-                        <img src="{{ asset('storage/'.$company->signature) }}" class="mt-2 rounded-3 border" style="height:50px;">
+                        <img src="{{ route('admin.assets.company', [$company, 'signature']) }}" class="mt-2 rounded-3 border" style="height:50px;">
                     @endif
                 </div>
             </div>

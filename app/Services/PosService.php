@@ -27,9 +27,10 @@ class PosService
     public function sell(array $data, User $user): Invoice
     {
         return DB::transaction(function () use ($data, $user) {
-            $company = $user->company ?? Company::query()->orderBy('id')->firstOrFail();
+            $selectedCustomer = isset($data['customer_id']) ? Customer::findOrFail($data['customer_id']) : null;
+            $company = $user->company ?? $selectedCustomer?->company ?? Company::query()->orderBy('id')->firstOrFail();
 
-            $customer = $this->resolveCustomer($data, $company, $user);
+            $customer = $selectedCustomer ?? $this->createCustomer($data, $company, $user);
 
             $calculated = $this->calculationService->recalculate(
                 $data['items'],
@@ -100,12 +101,8 @@ class PosService
         });
     }
 
-    private function resolveCustomer(array $data, Company $company, User $user): Customer
+    private function createCustomer(array $data, Company $company, User $user): Customer
     {
-        if (! empty($data['customer_id'])) {
-            return Customer::where('company_id', $company->id)->findOrFail($data['customer_id']);
-        }
-
         return Customer::create([
             'company_id' => $company->id,
             'customer_type' => 'individual',

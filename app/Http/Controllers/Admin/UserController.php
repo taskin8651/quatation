@@ -46,7 +46,7 @@ class UserController extends Controller
         $data['company_id'] = $request->user()->isSuperAdmin() ? $data['company_id'] : $request->user()->company_id;
 
         if ($request->hasFile('avatar')) {
-            $data['avatar'] = $request->file('avatar')->store('users/avatars', 'public');
+            $data['avatar'] = $request->file('avatar')->store('users/avatars', 'local');
         }
 
         $role = $data['role'];
@@ -93,9 +93,9 @@ class UserController extends Controller
 
         if ($request->hasFile('avatar')) {
             if ($user->avatar) {
-                Storage::disk('public')->delete($user->avatar);
+                Storage::disk('local')->delete($user->avatar);
             }
-            $data['avatar'] = $request->file('avatar')->store('users/avatars', 'public');
+            $data['avatar'] = $request->file('avatar')->store('users/avatars', 'local');
         }
 
         $role = $data['role'];

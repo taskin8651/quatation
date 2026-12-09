@@ -17,9 +17,9 @@ class SetPermissionsTeam
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->user()) {
-            app(PermissionRegistrar::class)->setPermissionsTeamId($request->user()->company_id);
-        }
+        $user = $request->user();
+        abort_unless($user->isSuperAdmin() || $user->company_id !== null, 403);
+        app(PermissionRegistrar::class)->setPermissionsTeamId($user->company_id);
 
         return $next($request);
     }

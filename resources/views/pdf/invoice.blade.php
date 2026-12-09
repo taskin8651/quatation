@@ -69,7 +69,7 @@
                         <table style="width:auto;">
                             <tr>
                                 @if ($invoice->company->logo)
-                                    <td style="width:1%; white-space:nowrap; padding-right:10px;"><img src="{{ public_path('storage/'.$invoice->company->logo) }}" style="height:44px;"></td>
+                                    <td style="width:1%; white-space:nowrap; padding-right:10px;"><img src="{{ Storage::disk('local')->path($invoice->company->logo) }}" style="height:44px;"></td>
                                 @else
                                     <td style="width:1%; white-space:nowrap; padding-right:10px;"><div class="brand-mark">{{ strtoupper(substr($invoice->company->name, 0, 1)) }}</div></td>
                                 @endif
@@ -226,7 +226,7 @@
                 <td style="width:30%;" class="text-end">
                     <div class="section-title"><span class="dot"></span>Authorized Signature</div>
                     @if ($invoice->company->signature)
-                        <img src="{{ public_path('storage/'.$invoice->company->signature) }}" class="signature-img"><br>
+                        <img src="{{ Storage::disk('local')->path($invoice->company->signature) }}" class="signature-img"><br>
                     @else
                         <div style="height:40px;"></div>
                     @endif
