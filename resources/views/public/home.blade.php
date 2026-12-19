@@ -9,6 +9,8 @@
     <link rel="stylesheet" href="{{ versioned_asset('css/app.css') }}">
     <link rel="stylesheet" href="{{ versioned_asset('css/landing.css') }}">
     <script src="{{ versioned_asset('js/quotation-preview.js') }}" defer></script>
+    <link rel="stylesheet" href="{{ versioned_asset('css/guest-quotation.css') }}">
+    <script defer src="{{ versioned_asset('js/guest-quotation.js') }}"></script>
 </head>
 <body class="landing">
     @php
@@ -51,10 +53,14 @@
     </header>
 
     <main id="main-content" tabindex="-1">
+        <div class="guest-editor">
+            @include('public.guest-form')
+        </div>
+
         <section class="landing-hero" aria-labelledby="home-title">
             <div class="container landing-hero-inner">
                 <div>
-                    <h1 id="home-title">IT Quotation Software for Services and Hardware</h1>
+                    <h2 id="home-title">IT Quotation Software for Services and Hardware</h2>
                     <p class="landing-hero-copy">Build a price quote for your client, put your company logo on it and send it as a PDF. See which quotes are still open and turn accepted work into an invoice.</p>
                     <div class="landing-actions">
                         <a href="{{ $startUrl }}" class="landing-button landing-button-primary">
@@ -196,8 +202,8 @@
                     <h2 id="start-title">Ready to create your first quote?</h2>
                     <p>Add a customer and the items they need. Softlix builds the quotation ready for you to review and send.</p>
                 </div>
-                <a href="{{ $startUrl }}" class="landing-button landing-button-primary">
-                    {{ $startLabel }} <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                <a href="#create-quotation" class="landing-button landing-button-primary">
+                    Create quotation <i class="bi bi-arrow-right" aria-hidden="true"></i>
                 </a>
             </div>
         </section>

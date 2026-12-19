@@ -17,6 +17,11 @@
 
         @canany(['company.view', 'customer.view'])
             <div class="sidebar-section-title">Business</div>
+            @if (auth()->user()->isSuperAdmin())
+                <a href="{{ route('admin.guest-contacts.index') }}" class="sidebar-link {{ request()->routeIs('admin.guest-contacts.index') ? 'active' : '' }}">
+                    <i class="bi bi-person-lines-fill"></i><span>Guest Contacts</span>
+                </a>
+            @endif
             @can('company.view')
                 <a href="{{ route('admin.companies.index') }}" class="sidebar-link {{ request()->routeIs('admin.companies.*') ? 'active' : '' }}">
                     <i class="bi bi-building"></i><span>Companies</span>

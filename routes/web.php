@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ExpenseCategoryController;
 use App\Http\Controllers\Admin\ExpenseController;
 use App\Http\Controllers\Admin\FollowUpController;
+use App\Http\Controllers\Admin\GuestContactController;
 use App\Http\Controllers\Admin\InvoiceController;
 use App\Http\Controllers\Admin\InvoicePdfController;
 use App\Http\Controllers\Admin\ItemController;
@@ -31,10 +32,14 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\LandingPageController;
+use App\Http\Controllers\GuestQuotationController;
 use App\Http\Controllers\PublicQuotationController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', LandingPageController::class)->name('home');
+Route::view('/quotation/create', 'public.create-quotation')->name('guest.quotation');
+Route::post('/quotation/download', GuestQuotationController::class)
+    ->middleware('throttle:10,1')->name('guest.quotation.download');
 Route::get('/sample-quotation/pdf', [LandingPageController::class, 'samplePdf'])->name('home.sample-pdf');
 
 // Customer quotation links require sign-in and are rate limited.
@@ -60,6 +65,7 @@ Route::post('logout', [AuthController::class, 'logout'])->middleware('auth')->na
 
 Route::middleware(['auth', 'permissions.team'])->prefix('admin')->as('admin.')->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
+    Route::get('guest-contacts', GuestContactController::class)->name('guest-contacts.index');
 
     Route::get('assets/companies/{company}/{asset}', [CompanyAssetController::class, 'company'])
         ->whereIn('asset', ['logo', 'signature', 'favicon'])->name('assets.company');
